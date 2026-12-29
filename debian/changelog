@@ -24,6 +24,11 @@ mlpack (4.9.0-1) unstable; urgency=medium
   * mlpack-doc: drop unused jquery handling and libjs-jquery dependency,
     include doc/embedded
   * Remove obsolete debian/not-installed
+  * Close old bugs which were resolved by earlier versions:
+    - options to limit compile-time resources are used where needed
+      (closes: #972097)
+    - mlpack-doc contains upstream's markdown documentation, rather than
+      mostly empty doxygen output (closes: #1025679)
   * Update debian/copyright, including bundled third-party files
 
  -- Barak A. Pearlmutter <bap@debian.org>  Tue, 29 Dec 2026 19:20:01 +0000
