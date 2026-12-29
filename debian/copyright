@@ -7,7 +7,7 @@ Source:
 
 Files: *
 Copyright:
-  Copyright 2008-2018, Ryan Curtin <ryan@ratml.org>
+  Copyright 2008-2025, Ryan Curtin <ryan@ratml.org>
   Copyright 2008-2013, Bill March <march@gatech.edu>
   Copyright 2008-2012, Dongryeol Lee <dongryel@cc.gatech.edu>
   Copyright 2008-2013, Nishant Mehta <niche@cc.gatech.edu>
@@ -22,11 +22,11 @@ Copyright:
   Copyright 2012, Rajendran Mohan <rmohan88@gatech.edu>
   Copyright 2012, Trironk Kiatkungwanglai <trironk@gmail.com>
   Copyright 2012, Patrick Mason <patrick.s.mason@gmail.com>
-  Copyright 2013-2018, Marcus Edel <marcus.edel@fu-berlin.de>
+  Copyright 2013-2020, Marcus Edel <marcus.edel@fu-berlin.de>
   Copyright 2013, Mudit Raj Gupta <mudit.raaj.gupta@gmail.com>
-  Copyright 2013, Sumedh Ghaisas <sumedhghaisas@gmail.com>
+  Copyright 2013-2018, Sumedh Ghaisas <sumedhghaisas@gmail.com>
   Copyright 2014, Michael Fox <michaelfox99@gmail.com>
-  Copyright 2014, Ryan Birmingham <birm@gatech.edu>
+  Copyright 2014,2020, Ryan Birmingham <birm@gatech.edu>
   Copyright 2014, Siddharth Agrawal <siddharth.950@gmail.com>
   Copyright 2014, Saheb Motiani <saheb210692@gmail.com>
   Copyright 2014, Yash Vadalia <yashdv@gmail.com>
@@ -37,7 +37,7 @@ Copyright:
   Copyright 2014, Udit Saxena <saxenda.udit@gmail.com>
   Copyright 2014-2015, Stephen Tu <tu.stephenl@gmail.com>
   Copyright 2014-2015, Jaskaran Singh <jaskaranvirdi@ymail.com>
-  Copyright 2015&2017, Shangtong Zhang <zhangshangtong.cpp@gmail.com>
+  Copyright 2015,2017, Shangtong Zhang <zhangshangtong.cpp@gmail.com>
   Copyright 2015, Hritik Jain <hritik.jain.cse13@itbhu.ac.in>
   Copyright 2015, Vladimir Glazachev <glazachev.vladimir@gmail.com>
   Copyright 2015, QiaoAn Chen <kazenoyumechen@gmail.com>
@@ -48,14 +48,14 @@ Copyright:
   Copyright 2015, Joseph Mariadassou <joe.mariadassou@gmail.com>
   Copyright 2015, Pavel Zhigulin <pashaworking@gmail.com>
   Copyright 2016, Andy Fang <AndyFang.DZ@gmail.com>
-  Copyright 2016, Barak Pearlmutter <barak+git@pearlmutter.net>
+  Copyright 2016-2018, Barak Pearlmutter <barak+git@pearlmutter.net>
   Copyright 2016, Ivari Horm <ivari@risk.ee>
   Copyright 2016, Dhawal Arora <d.p.arora1@gmail.com>
   Copyright 2016, Alexander Leinoff <alexander-leinoff@uiowa.edu>
   Copyright 2016, Palash Ahuja <abhor902@gmail.com>
   Copyright 2016, Yannis Mentekidis <mentekid@gmail.com>
   Copyright 2016, Ranjan Mondal <ranjan.rev@gmail.com>
-  Copyright 2016, Mikhail Lozhnikov <lozhnikovma@gmail.com>
+  Copyright 2016-2020, Mikhail Lozhnikov <lozhnikovma@gmail.com>
   Copyright 2016, Marcos Pividori <marcos.pividori@gmail.com>
   Copyright 2016, Keon Kim <kwk236@gmail.com>
   Copyright 2016, Nilay Jain <nilayjain13@gmail.com>
@@ -83,21 +83,172 @@ Copyright:
   Copyright 2017, Samikshya Chand <samikshya289@gmail.com>
   Copyright 2017, N Rajiv Vaidyanathan <rajivvaidyanathan4@gmail.com>
   Copyright 2017, Kartik Nighania <kartiknighania@gmail.com>
+  Copyright 2017-2024, Dirk Eddelbuettel <edd@debian.org>
   Copyright 2017-2018, Eugene Freyman <evg.freyman@gmail.com>
-  Copyright 2017, Manish Kumar <manish887kr@gmail.com>
-  Copyright 2017, Haritha Sreedharan Nair <haritha1313@gmail.com>
-  Copyright 2017&2018, Sourabh Varshney <sourabhvarshney111@gmail.com>
+  Copyright 2017-2019, Manish Kumar <manish887kr@gmail.com>
+  Copyright 2017-2018, Haritha Sreedharan Nair <haritha1313@gmail.com>
+  Copyright 2017-2018, Sourabh Varshney <sourabhvarshney111@gmail.com>
   Copyright 2018, Projyal Dev <projyal@gmail.com>
   Copyright 2018, Nikhil Goel <nikhilgoel199797@gmail.com>
-  Copyright 2018, Shikhar Jaiswal <jaiswalshikhar87@gmail.com>
+  Copyright 2018-2020, Shikhar Jaiswal <jaiswalshikhar87@gmail.com>
   Copyright 2018, B Kartheek Reddy <bkartheekreddy@gmail.com>
-  Copyright 2018, Atharva Khandait <akhandait45@gmail.com>
+  Copyright 2018-2019, Atharva Khandait <akhandait45@gmail.com>
   Copyright 2018, Wenhao Huang <wenhao.huang.work@gmail.com>
-  Copyright 2018, Roberto Hueso <robertohueso96@gmail.com>
+  Copyright 2018-2019, Roberto Hueso <robertohueso96@gmail.com>
   Copyright 2018, Prabhat Sharma <prabhatsharma7298@gmail.com>
   Copyright 2018, Tan Jun An <yamidarkxxx@gmail.com>
   Copyright 2018, Moksh Jain <mokshjn00@gmail.com>
   Copyright 2018, Manthan-R-Sheth <manthanrsheth96@gmail.com>
+  Copyright 2018, Namrata Mukhija <namratamukhija@gmail.com>
+  Copyright 2018, Conrad Sanderson
+  Copyright 2018, Thanasis Mattas <mattasa@auth.gr>
+  Copyright 2018, Shashank Shekhar <contactshashankshekhar@gmail.com>
+  Copyright 2018, Yasmine Dumouchel <yasmine.dumouchel@gmail.com>
+  Copyright 2018, German Lancioni
+  Copyright 2018, Arash Abghari <arash.abghari@gmail.com>
+  Copyright 2018, Ayush Chamoli
+  Copyright 2018, Tommi Laivamaa <tommi.laivamaa@protonmail.com>
+  Copyright 2019, Kim SangYeon <sy0814k@gmail.com>
+  Copyright 2019, Niteya Shah <niteya.56@gmail.com>
+  Copyright 2019, Toshal Agrawal <tagrawal1339@gmail.com>
+  Copyright 2019, Dan Timson
+  Copyright 2019, Miguel Canteras <mcanteras@gmail.com>
+  Copyright 2019, Bishwa Karki <karkeebishwa1@gmail.com>
+  Copyright 2019, Mehul Kumar Nirala <mehulkumarnirala@gmail.com>
+  Copyright 2019-2020, Yashwant Singh Parihar <yashwantsingh.sngh@gmail.com>
+  Copyright 2019, Heet Sankesara <heetsankesara3@gmail.com>
+  Copyright 2019-2020, Jeffin Sam <sam.jeffin@gmail.com>
+  Copyright 2019, Vikas S Shetty <shettyvikas209@gmail.com>
+  Copyright 2019, Khizir Siddiqui <khizirsiddiqui@gmail.com>
+  Copyright 2019, Tejasvi Tomar <tstomar@outlook.com>
+  Copyright 2019, Jai Agarwal <jai.bhageria@gmail.com>
+  Copyright 2019, Ziyang Jiang <zij004@alumni.stanford.edu>
+  Copyright 2019, Rohit Kartik <rohit.audrey@gmail.com>
+  Copyright 2019, Aditya Viki <adityaviki01@gmail.com>
+  Copyright 2019-2020, Kartik Dutt <kartikdutt@live.in>
+  Copyright 2019, Suryoday Basak <suryodaybasak@gmail.com>
+  Copyright 2020, Sriram S K <sriramsk1999@gmail.com>
+  Copyright 2020, Manoranjan Kumar Bharti ( Nakul Bharti ) <knakul853@gmail.com>
+  Copyright 2020, Saraansh Tandon <saraanshtandon1999@gmail.com>
+  Copyright 2020, Gaurav Singh <gs8763076@gmail.com>
+  Copyright 2020, Lakshya Ojha <ojhalakshya@gmail.com>
+  Copyright 2020, Bisakh Mondal <bisakhmondal00@gmail.com>
+  Copyright 2020, Benson Muite <benson_muite@emailplus.org>
+  Copyright 2020, Sarthak Bhardwaj <7sarthakbhardwaj@gmail.com>
+  Copyright 2020, Aakash Kaushik <kaushikaakash7539@gmail.com>
+  Copyright 2020, Anush Kini <anushkini@gmail.com>
+  Copyright 2020, Nippun Sharma <inbox.nippun@gmail.com>
+  Copyright 2020, Rishabh Garg <rishabhgarg108@gmail.com>
+  Copyright 2020, Sudhakar Brar <dxhrmhall1449@tutanota.com>
+  Copyright 2020, Alex Nguyen <alexvn.edu@gmail.com>
+  Copyright 2020, Gaurav Ghati <gauravghatii@gmail.com>
+  Copyright 2020, Anmolpreet Singh <anmol323c@gmail.com>
+  Copyright 2020, Anjishnu Mukherjee <amukher6@gmu.edu>
+  Copyright 2020-2023, Omar Shrit <omar@shrit.me>
+  Copyright 2021, Tru Hoang <trugiahoang@gmail.com>
+  Copyright 2021, Mark Fischinger <markfischinger@gmail.com>
+  Copyright 2021, Muhammad Fawwaz Mayda <maydafawwaz@gmail.com>
+  Copyright 2021, Roshan Nrusing Swain <swainroshan001@gmail.com>
+  Copyright 2021, Suvarsha Chennareddy <suvarshachennareddy@gmail.com>
+  Copyright 2021, Shubham Agrawal <shubham.agra1206@gmail.com>
+  Copyright 2020-2024, James Balamuta <james.balamuta@gmail.com>
+  Copyright 2022, Sri Madhan M <srimadhan11@gmail.com>
+  Copyright 2022, Zhuojin Liu <zhuojinliu.cs@gmail.com>
+  Copyright 2022, Richèl Bilderbeek <richel@richelbilderbeek.nl>
+  Copyright 2022, Chetan Pandey <chetanpandey1266@gmail.com>
+  Copyright 2024, Nikolay Apanasov <nikolay@apanasov.org>
+  Copyright 2024, Martin Lambertsen <github@lambertsen.one>
+  Copyright 2024, Andrea Novellini <andre.novellini@gmail.com>
+  Copyright 2024, Felix Patschkowski <felix.patschkowski@gmail.com>
+  Copyright 2025, Benjamin A. Beasley <code@musicinmybrain.net>
+  Copyright 2025, Maksym Prots <imaxprots@gmail.com>
+  Copyright 2025, Zachary Ng <zachn716@gmail.com>
+  Copyright 2026, Ranjodh Singh <ranjodhsingh1729@gmail.com>
+  Copyright 2026, Mohammad Mundiwala <mohammadmundiwala@gmail.com>
+License: BSD-3-clause
+
+Files: CMake/FindBfd.cmake
+Copyright: 2008 Bernhard Walle <bernhard.walle@gmx.de>
+License: BSD-3-clause
+
+Files: CMake/UseCython.cmake
+Copyright: 2011 Kitware, Inc.
+License: Apache-2.0
+
+Files: doc/css/gfm-mod.css
+Copyright: Dan Untenzu
+License: Expat
+Comment: Includes styles from https://gist.github.com/tuzz/3331384 (MIT).
+
+Files: src/mlpack/bindings/cli/third_party/CLI/CLI11.hpp
+Copyright: 2017-2025 University of Cincinnati
+License: BSD-3-clause-CLI11
+Comment: Developed by Henry Schreiner under NSF AWARD 1414736.
+
+Files: src/mlpack/core/arma_extend/serialize_armadillo.hpp
+Copyright: 2008-2016 National ICT Australia (NICTA)
+License: MPL-2.0
+Comment: Written by Conrad Sanderson and Ryan Curtin.
+
+Files:
+ src/mlpack/core/audio/bundled/dr_mp3.h
+ src/mlpack/core/audio/bundled/dr_wav.h
+Copyright: 2023 David Reid <mackron@gmail.com>
+License: Unlicense or MIT-0
+Comment: dr_mp3.h is based on minimp3, https://github.com/lieff/minimp3, whose
+ authors dedicated it to the public domain under CC0-1.0.  On Debian systems,
+ the complete text of CC0-1.0 can be found in
+ "/usr/share/common-licenses/CC0-1.0".
+
+Files:
+ src/mlpack/core/cereal/pair_associative_container.hpp
+ src/mlpack/core/cereal/unordered_map.hpp
+Copyright: 2014 Randolph Voorhies, Shane Grant
+License: BSD-3-clause-cereal
+
+Files: src/mlpack/core/data/font8x8_basic.h
+Copyright: Daniel Hepper <daniel@hepper.net>
+ Marcel Sondaar
+ International Business Machines
+License: Public-Domain-font8x8
+ License: Public Domain
+Comment: The file says it is based on font8x8.h by Marcel Sondaar, and on the
+ public domain VGA fonts of International Business Machines.
+
+Files:
+ src/mlpack/core/data/load_categorical.hpp
+ src/mlpack/core/util/distr_param.hpp
+Copyright: 2008-2016 Conrad Sanderson
+ 2008-2016 National ICT Australia (NICTA)
+ mlpack contributors
+License: Apache-2.0 and BSD-3-clause
+
+Files: src/mlpack/core/httplib/bundled/httplib.h
+Copyright: 2026 Yuji Hirose
+License: Expat
+
+Files:
+ src/mlpack/core/math/digamma.hpp
+ src/mlpack/core/math/trigamma.hpp
+Copyright: mlpack contributors
+License: BSD-3-clause and BSL-1.0
+Comment: The files say that some parts of the implementation are inspired from
+ Boost, and refer to the Boost Software License for them.
+
+Files: src/mlpack/core/stb/bundled/*
+Copyright: 2017 Sean Barrett
+License: Expat or Unlicense
+
+Files: src/mlpack/tests/catch.hpp
+Copyright: 2017, 2022 Two Blue Cubes Ltd.
+ Catch2 Authors
+License: BSL-1.0
+
+Files: debian/*
+Copyright: 2014-2026 Barak A. Pearlmutter <bap@debian.org>
+License: Public-Domain
+ This material is released to the public domain.
+
 License: BSD-3-clause
   All rights reserved.
   .
@@ -126,10 +277,110 @@ License: BSD-3-clause
   (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
   SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-Files: debian/*
-Copyright: 2014-2025 Barak A. Pearlmutter <bap@debian.org>
-License: Public-Domain
- This material is released to the public domain.
+License: BSD-3-clause-CLI11
+ Redistribution and use in source and binary forms of CLI11, with or without
+ modification, are permitted provided that the following conditions are met:
+ .
+ 1. Redistributions of source code must retain the above copyright notice, this
+    list of conditions and the following disclaimer.
+ 2. Redistributions in binary form must reproduce the above copyright notice,
+    this list of conditions and the following disclaimer in the documentation
+    and/or other materials provided with the distribution.
+ 3. Neither the name of the copyright holder nor the names of its contributors
+    may be used to endorse or promote products derived from this software without
+    specific prior written permission.
+ .
+ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+ WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR
+ ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+License: BSD-3-clause-cereal
+ Redistribution and use in source and binary forms, with or without
+ modification, are permitted provided that the following conditions are met:
+     * Redistributions of source code must retain the above copyright
+       notice, this list of conditions and the following disclaimer.
+     * Redistributions in binary form must reproduce the above copyright
+       notice, this list of conditions and the following disclaimer in the
+       documentation and/or other materials provided with the distribution.
+     * Neither the name of cereal nor the
+       names of its contributors may be used to endorse or promote products
+       derived from this software without specific prior written permission.
+ .
+ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+ WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ DISCLAIMED. IN NO EVENT SHALL RANDOLPH VOORHIES OR SHANE GRANT BE LIABLE FOR ANY
+ DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+License: Expat
+ Permission is hereby granted, free of charge, to any person obtaining a copy
+ of this software and associated documentation files (the "Software"), to deal
+ in the Software without restriction, including without limitation the rights
+ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ copies of the Software, and to permit persons to whom the Software is
+ furnished to do so, subject to the following conditions:
+ .
+ The above copyright notice and this permission notice shall be included in all
+ copies or substantial portions of the Software.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ SOFTWARE.
+
+License: MIT-0
+ Permission is hereby granted, free of charge, to any person obtaining a copy of
+ this software and associated documentation files (the "Software"), to deal in
+ the Software without restriction, including without limitation the rights to
+ use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+ of the Software, and to permit persons to whom the Software is furnished to do
+ so.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ SOFTWARE.
+
+License: Unlicense
+ This is free and unencumbered software released into the public domain.
+ .
+ Anyone is free to copy, modify, publish, use, compile, sell, or distribute this
+ software, either in source code form or as a compiled binary, for any purpose,
+ commercial or non-commercial, and by any means.
+ .
+ In jurisdictions that recognize copyright laws, the author or authors of this
+ software dedicate any and all copyright interest in the software to the public
+ domain. We make this dedication for the benefit of the public at large and to
+ the detriment of our heirs and successors. We intend this dedication to be an
+ overt act of relinquishment in perpetuity of all present and future rights to
+ this software under copyright law.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
+ ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ .
+ For more information, please refer to <http://unlicense.org/>
 
 License: Apache-2.0
  Licensed under the Apache License, Version 2.0 (the "License");
@@ -146,3 +397,17 @@ License: Apache-2.0
  .
  On Debian systems, the complete text of the Apache version 2.0 license
  can be found in "/usr/share/common-licenses/Apache-2.0".
+
+License: BSL-1.0
+ Distributed under the Boost Software License, Version 1.0.
+ .
+ On Debian systems, the complete text of the Boost Software License, Version 1.0
+ can be found in "/usr/share/common-licenses/BSL-1.0".
+
+License: MPL-2.0
+ This Source Code Form is subject to the terms of the Mozilla Public
+ License, v. 2.0. If a copy of the MPL was not distributed with this
+ file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ .
+ On Debian systems, the complete text of the Mozilla Public License, v. 2.0
+ can be found in "/usr/share/common-licenses/MPL-2.0".
