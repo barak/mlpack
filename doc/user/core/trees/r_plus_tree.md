@@ -29,7 +29,7 @@ functionality is required, then the R+-tree or other variants of
  * [`KNN`](../../methods/knn.md)
  * [mlpack geometric algorithms](../../modeling.md#geometric-algorithms)
  * [R+-Tree on Wikipedia](https://en.wikipedia.org/wiki/R%2B_tree)
- * [The R+-tree: A Dynamic Index for Multi-Dimensional Objects (pdf)](https://citeseerx.ist.psu.edu/document?repid=rep1&type=pdf&doi=d93f031437af6f04e96d2300942eedbacd6ddde4)
+ * [The R+-tree: A Dynamic Index for Multi-Dimensional Objects (pdf)](https://www.vldb.org/conf/1987/P507.PDF)
  * [Tree-Independent Dual-Tree Algorithms (pdf)](https://www.ratml.org/pub/pdf/2013tree.pdf)
 
 ## Template parameters
@@ -391,9 +391,8 @@ Build an `RPlusTree` on the `cloud` dataset and print basic statistics about the
 tree.
 
 ```c++
-// See https://datasets.mlpack.org/cloud.csv.
 arma::mat dataset;
-mlpack::Load("cloud.csv", dataset, mlpack::Fatal);
+mlpack::Load("http://datasets.mlpack.org/cloud.csv", dataset, mlpack::Fatal);
 
 // Build the R+-tree with a leaf size of 10.  (This means that leaf nodes
 // cannot contain more than 10 points.)
@@ -442,9 +441,9 @@ Build two `RPlusTree`s on subsets of the corel dataset and compute minimum and
 maximum distances between different nodes in the tree.
 
 ```c++
-// See https://datasets.mlpack.org/corel-histogram.csv.
 arma::mat dataset;
-mlpack::Load("corel-histogram.csv", dataset, mlpack::Fatal);
+mlpack::Load("http://datasets.mlpack.org/corel-histogram.csv", dataset,
+    mlpack::Fatal);
 
 // Build trees on the first half and the second half of points.
 mlpack::RPlusTree<> tree1(dataset.cols(0, dataset.n_cols / 2));
@@ -496,9 +495,8 @@ if (!tree1.IsLeaf() && !tree1.Child(0).IsLeaf())
 Build an `RPlusTree` on 32-bit floating point data and save it to disk.
 
 ```c++
-// See https://datasets.mlpack.org/corel-histogram.csv.
 arma::fmat dataset;
-mlpack::Load("corel-histogram.csv", dataset);
+mlpack::Load("http://datasets.mlpack.org/corel-histogram.csv", dataset);
 
 // Build the RPlusTree using 32-bit floating point data as the matrix type.  We
 // will still use the default EmptyStatistic and EuclideanDistance parameters.
@@ -568,9 +566,9 @@ Build an `RPlusTree` by iteratively inserting points from the corel dataset,
 print some information, and then remove a few randomly chosen points.
 
 ```c++
-// See https://datasets.mlpack.org/corel-histogram.csv.
 arma::mat dataset;
-mlpack::Load("corel-histogram.csv", dataset, mlpack::Fatal);
+mlpack::Load("http://datasets.mlpack.org/corel-histogram.csv", dataset,
+    mlpack::Fatal);
 
 // Create an empty tree of the right dimensionality.
 mlpack::RPlusTree<> t(dataset.n_rows);

@@ -25,7 +25,7 @@ additional functionality specific to kd-trees.
  * [`KNN`](../../methods/knn.md)
  * [mlpack geometric algorithms](../../modeling.md#geometric-algorithms)
  * [Binary space partitioning on Wikipedia](https://en.wikipedia.org/wiki/Binary_space_partitioning)
- * [original kd-tree paper (pdf)](https://citeseerx.ist.psu.edu/document?repid=rep1&type=pdf&doi=bb0dc7f89a8e64aa537e2e2d26e8c44e30bead86)
+ * [original kd-tree paper (pdf)](https://www.cs.cmu.edu/~christos/courses/826-resources/PAPERS+BOOK/p509-bentley.pdf)
  * [Tree-Independent Dual-Tree Algorithms (pdf)](https://www.ratml.org/pub/pdf/2013tree.pdf)
 
 ## Template parameters
@@ -407,9 +407,8 @@ Build a `KDTree` on the `cloud` dataset and print basic statistics about the
 tree.
 
 ```c++
-// See https://datasets.mlpack.org/cloud.csv.
 arma::mat dataset;
-mlpack::Load("cloud.csv", dataset, mlpack::Fatal);
+mlpack::Load("http://datasets.mlpack.org/cloud.csv", dataset, mlpack::Fatal);
 
 // Build the kd-tree with a leaf size of 10.  (This means that nodes are split
 // until they contain 10 or fewer points.)
@@ -452,9 +451,9 @@ Build two `KDTree`s on subsets of the corel dataset and compute minimum and
 maximum distances between different nodes in the tree.
 
 ```c++
-// See https://datasets.mlpack.org/corel-histogram.csv.
 arma::mat dataset;
-mlpack::Load("corel-histogram.csv", dataset, mlpack::Fatal);
+mlpack::Load("http://datasets.mlpack.org/corel-histogram.csv", dataset,
+    mlpack::Fatal);
 
 // Build kd-trees on the first half and the second half of points.
 mlpack::KDTree<> tree1(dataset.cols(0, dataset.n_cols / 2));
@@ -518,9 +517,8 @@ if (!tree1.IsLeaf() && !tree1.Child(0).IsLeaf())
 Build a `KDTree` on 32-bit floating point data and save it to disk.
 
 ```c++
-// See https://datasets.mlpack.org/corel-histogram.csv.
 arma::fmat dataset;
-mlpack::Load("corel-histogram.csv", dataset);
+mlpack::Load("http://datasets.mlpack.org/corel-histogram.csv", dataset);
 
 // Build the KDTree using 32-bit floating point data as the matrix type.
 // We will still use the default EmptyStatistic and EuclideanDistance
@@ -592,9 +590,8 @@ std::cout << leafCount << " out of " << totalLeafCount << " leaves have fewer "
 Build a `KDTree` and map between original points and new points.
 
 ```c++
-// See https://datasets.mlpack.org/cloud.csv.
 arma::mat dataset;
-mlpack::Load("cloud.csv", dataset, mlpack::Fatal);
+mlpack::Load("http://datasets.mlpack.org/cloud.csv", dataset, mlpack::Fatal);
 
 // Build the tree.
 std::vector<size_t> oldFromNew, newFromOld;

@@ -100,13 +100,13 @@ Jenkins jobs in `.jenkins/doc-link-check/Jenkinsfile` and
 
 When writing new documentation, be sure to test it locally---going back and
 forth with the
-[link checker job on Jenkins](http://ci.mlpack.org/job/mlpack%20documentation%20link%20check/)
-and [snippet build job on Jenkins](http://ci.mlpack.org/job/mlpack%20documentation%20snippet%20build/)
+[link checker job on Jenkins](http://build.mlpack.org/job/mlpack%20documentation%20link%20check/)
+and [snippet build job on Jenkins](http://build.mlpack.org/job/mlpack%20documentation%20snippet%20build/)
 can be very tedious.
 
 ## Style checks
 
-The [style checker job](http://ci.mlpack.org/job/mlpack%20style%20checks/) runs
+The [style checker job](http://build.mlpack.org/job/mlpack%20style%20checks/) runs
 on Jenkins and is defined in `.jenkins/style-checks/Jenkinsfile`.
 
  * The [`lint.sh` script](https://github.com/mlpack/jenkins-conf/blob/master/linter/lint.sh) to check for C++ style issues.
@@ -119,7 +119,7 @@ on Jenkins and is defined in `.jenkins/style-checks/Jenkinsfile`.
 
 ## Cross-compilation checks
 
-The [cross-compilation checks](http://ci.mlpack.org/job/mlpack%20cross-compile%20tests/)
+The [cross-compilation checks](http://build.mlpack.org/job/mlpack%20cross-compile%20tests/)
 run on Jenkins and test cross-compilation of mlpack to a number of low-resource
 and embedded devices.  The job is defined in
 `.jenkins/cross-compilation/Jenkinsfile`.
@@ -136,7 +136,7 @@ and embedded devices.  The job is defined in
 
 ## Memory checks
 
-The [memory checks](http://ci.mlpack.org/job/mlpack%20memory%20checks/) run
+The [memory checks](http://build.mlpack.org/job/mlpack%20memory%20checks/) run
 valgrind on any tests that were detected to be changed.  This detection is
 performed via a heuristic and may not always be correct.  The job is defined in
 `.jenkins/memory-checks/Jenkinsfile`.
@@ -160,7 +160,10 @@ valgrind --leak-check=full --track-origins=yes bin/mlpack_test "TestName"
 Many physical systems are involved with testing mlpack and are hooked up to
 Jenkins.
 
-Link: [***Jenkins (`ci.mlpack.org`)***](http://ci.mlpack.org)
+Link: [***Jenkins (`build.mlpack.org`)***](http://build.mlpack.org)
+
+In order to prevent excess load from scraping, you must log in to Jenkins using
+your Github credentials.
 
  * The 'specialized' build system.
 
@@ -168,7 +171,7 @@ Link: [***Jenkins (`ci.mlpack.org`)***](http://ci.mlpack.org)
    [`jenkins-conf` repository](https://github.com/mlpack/jenkins-conf/).
 
  * The list of workers (individual systems) can be found
-   [here](http://ci.mlpack.org/computer/).
+   [here](http://build.mlpack.org/computer/).
 
  * Adding or modifying jobs requires privileges; you can either ask an mlpack
    maintainer to make changes, or if you are on the Contributors team but still
@@ -176,13 +179,22 @@ Link: [***Jenkins (`ci.mlpack.org`)***](http://ci.mlpack.org)
    `#mlpack:matrix.org` is the best bet!)
 
  * A number of embedded devices are available to Jenkins and are used in the
-   cross-compilation job.  Each system is named after a main ingredient in a
-   good meal eaten just before receiving the embedded device.
-    - `couscous.ratml.org`: [Raspberry Pi 5](https://datasheets.raspberrypi.com/rpi5/raspberry-pi-5-product-brief.pdf),
+   cross-compilation job.  Each system (with one exception) is named after a
+   main ingredient in a good meal eaten just before receiving the embedded device.
+    - `couscous.ratml.org`: [Raspberry Pi 5](https://pip-assets.raspberrypi.com/categories/892-raspberry-pi-5/documents/RP-008348-DS-6-raspberry-pi-5-product-brief.pdf),
       4GB RAM, 4-core ARM Cortex-A76
-    - `tofu.ratml.org`: [Raspberry Pi 3 B+](https://datasheets.raspberrypi.com/rpi3/raspberry-pi-3-b-plus-product-brief.pdf),
+    - `tofu.ratml.org`: [Raspberry Pi 3 B+](https://pip-assets.raspberrypi.com/categories/532-raspberry-pi-3-model-b/documents/RP-008338-DS-2-raspberry-pi-3-b-plus-product-brief.pdf),
       1GB RAM, 4-core ARM Cortex-A53
-    - `chorizo.ratml.org`: [Jetson Orin Nano](https://nvdam.widen.net/s/zkfqjmtds2/jetson-orin-datasheet-nano-developer-kit-3575392-r2),
+    - `chorizo.ratml.org`: [Jetson Orin Nano](https://www.mouser.com/pdfDocs/Jetson_Orin_Nano_Series_DS-11105-001_v11.pdf),
       8GB RAM, 6-core ARM Cortex-A78AE, NVIDIA Ampere GPU
     - `tatertot.ratml.org`: [BeagleBone AI-64](https://www.beagleboard.org/boards/beaglebone-ai-64),
       4GB RAM, 2-core ARM Cortex-A72
+    - `megakelvin.ncsemiconductor.com`: [Apple Power Mac G4 Cube](https://en.wikipedia.org/wiki/Power_Mac_G4_Cube),
+      1GB RAM, 1-core 500 MHz PowerPC G4; graciously hosted by [NC Semiconductor](https://ncsemiconductor.com)
+    - `laziji.ratml.org`: [Sun Blade 100](https://en.wikipedia.org/wiki/Sun_Blade_(workstation)),
+      512MB RAM, 1-core 500 MHz UltraSparc IIe
+    - `cayenne.ratml.org`: [VoCore 2 Ultimate](https://vocore.io/), 128MB RAM,
+      580 MHz MT7628 (MIPS 24k)
+    - `manaeesh.ratml.org`: [Milk-V Duo](https://milkv.io/docs/duo/overview),
+      64MB RAM (only 28MB usable), 1 GHz C906 (RISC-V)
+    - `laab.ratml.org`: [OrangePi 6+](http://www.orangepi.org/html/hardWare/computerAndMicrocontrollers/details/Orange-Pi-6-Plus.html), 16GB RAM, 12-core CIX P1 (ARM Cortex-A720)

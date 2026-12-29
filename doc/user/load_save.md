@@ -35,6 +35,8 @@ and [format detection/selection](#formats).
      - an exception is *not* thrown on an error.
    * Returns a `bool` indicating whether the load was a success.
    * `X` can be [any supported load type](#types).
+   * [gzip-compressed](#loading-gzip-compressed-files) local or remote files (`.csv.gz`, `.arff.gz`, etc.) can also be
+     decompressed.
 
  - `Load(path, X, Option1 + Option2 + ...)`
    * Load `X` from the given local file or remote URL `path` with the given options.
@@ -68,9 +70,8 @@ For some types of data, it is also possible to load multiple images at once from
 *Simple example:*
 
 ```c++
-// See https://datasets.mlpack.org/iris.csv.
 arma::mat x;
-mlpack::Load("iris.csv", x);
+mlpack::Load("http://datasets.mlpack.org/iris.csv", x);
 
 std::cout << "Loaded iris.csv; size " << x.n_rows << " x " << x.n_cols << "."
     << std::endl;
@@ -79,9 +80,8 @@ std::cout << "Loaded iris.csv; size " << x.n_rows << " x " << x.n_cols << "."
 Among other things, the file format can be easily specified:
 
 ```c++
-// See https://datasets.mlpack.org/iris.csv.
 arma::mat x;
-mlpack::Load("iris.csv", x, mlpack::CSV);
+mlpack::Load("http://datasets.mlpack.org/iris.csv", x, mlpack::CSV);
 
 std::cout << "Loaded iris.csv; size " << x.n_rows << " x " << x.n_cols << "."
     << std::endl;
@@ -95,6 +95,24 @@ bool success = mlpack::Load("http://datasets.mlpack.org/iris.csv",
     data, mlpack::NoFatal);
 if (!success)
   std::cout << "Error loading dataset" << std::endl;
+```
+
+Loading a compressed gzip file (requires
+[`MLPACK_USE_ZLIB`](compile.md#configuring-mlpack-with-compile-time-definitions);
+see [Loading gzip-compressed files](#loading-gzip-compressed-files)):
+
+```c++
+// Make sure MLPACK_USE_ZLIB is defined before including mlpack!
+#ifndef MLPACK_USE_ZLIB
+  #error "For gzip support, MLPACK_USE_ZLIB must be defined before including mlpack!"
+#endif
+
+// See https://datasets.mlpack.org/avocado.csv.gz.
+arma::mat data;
+mlpack::Load("avocado.csv.gz", data);
+
+std::cout << "Loaded avocado.csv.gz: " << data.n_rows << " x " << data.n_cols
+    << "." << std::endl;
 ```
 
 See also the other examples for each [supported load type](#types):
@@ -206,6 +224,9 @@ object `X` to be loaded or saved:
      specific to image formats.
    - Supported formats are PNG, JPEG, TGA, BMP, PSD, GIF, PIC, and PNM;
      see [the table of format options](#formats).
+   - If [`MLPACK_DISABLE_STB`](compile.md#configuring-mlpack-with-compile-time-definitions)
+     is defined, loading or saving images will throw an exception, as STB image
+     support is not available.
    - See [image data examples](#image-data-loadsave-examples) for example usage.
 
  * For [***audio data***](#audio-data),
@@ -218,6 +239,9 @@ object `X` to be loaded or saved:
      specific to audio formats.
    - Supported formats are MP3 and WAV;
      see [the table of format options](#formats).
+   - If [`MLPACK_DISABLE_DR_LIBS`](compile.md#configuring-mlpack-with-compile-time-definitions)
+     is defined, loading or saving audio will throw an exception, as dr_libs
+     audio support is not available.
    - See [audio data examples](#audio-data-loadsave-examples) for example usage.
 
  * For [***mlpack models and objects***](#mlpack-models-and-objects),
@@ -532,7 +556,10 @@ given in the table.
 |---------------------------|-------------------------------------------------|---------------------------|---------------------------|-------------------|
 | `AutoDetect` _(default)_  | `opts.Format() = mlpack::FileType::AutoDetect`  | _(n/a)_                   | All [data types](#types). | The format of the file is autodetected as one of the formats below. |
 |---------------------------|-------------------------------------------------|---------------------------|---------------------------|-------------------|
-| `CSV`                     | `opts.Format() = mlpack::FileType::CSVASCII;`   | `.csv`                    | [Numeric](#numeric-data) and [categorical](#mixed-categorical-data) data | CSV format.  If loading a sparse matrix and the CSV has three columns, the data is interpreted as a [coordinate list](https://arma.sourceforge.net/docs.html#save_load_mat). |
+|---------------------------|-------------------------------------------------|---------------------------|---------------------------|-------------------|
+| _(N/A)_                   | _(N/A)_                                         | `.gz`                     | All [data types](#types). | gzip-compressed format.  Requires [`MLPACK_USE_ZLIB`](compile.md#configuring-mlpack-with-compile-time-definitions) and linking with `-lz`.  The file is decompressed into any intermediate supported format such as CSV, TSV, etc.  See [Loading gzip-compressed files](#loading-gzip-compressed-files). |
+|---------------------------|-------------------------------------------------|---------------------------|---------------------------|-------------------|
+| `CSV`                      | `opts.Format() = mlpack::FileType::CSVASCII;`   | `.csv`                    | [Numeric](#numeric-data) and [categorical](#mixed-categorical-data) data | CSV format.  If loading a sparse matrix and the CSV has three columns, the data is interpreted as a [coordinate list](https://arma.sourceforge.net/docs.html#save_load_mat). |
 | `TSV`                     | `opts.Format() = mlpack::FileType::TSVASCII;`   | `.tsv`                    | [Numeric](#numeric-data) and [categorical](#mixed-categorical-data) data. | TSV format.  If loading a sparse matrix and the TSV has three columns, the data is interpreted as a [coordinate list](https://arma.sourceforge.net/docs.html#save_load_mat). |
 | `ArmaASCII`               | `opts.Format() = mlpack::FileType::ArmaASCII;`  | `.txt`, `.csv`            | [Numeric](#numeric-data) data | Space-separated values as saved by Armadillo with the [`arma_ascii`](https://arma.sourceforge.net/docs.html#save_load_mat) format. |
 | `RawASCII`                | `opts.Format() = mlpack::FileType::RawASCII;`   | `.txt`                    | [Numeric](#numeric-data) data | Space-separated values with no header.  If loading a sparse matrix and the file has three columns, the data is interpreted as a [coordinate list](https://arma.sourceforge.net/docs.html#save_load_mat). |
@@ -592,13 +619,13 @@ to disk.
 ```c++
 // Throw an exception if loading fails with the Fatal option.
 
-// See https://datasets.mlpack.org/satellite.train.csv.
 arma::mat dataset;
-mlpack::Load("satellite.train.csv", dataset, mlpack::Fatal);
+mlpack::Load("http://datasets.mlpack.org/satellite.train.csv", dataset,
+    mlpack::Fatal);
 
-// See https://datasets.mlpack.org/satellite.train.labels.csv.
 arma::Row<size_t> labels;
-mlpack::Load("satellite.train.labels.csv", labels, mlpack::Fatal);
+mlpack::Load("http://datasets.mlpack.org/satellite.train.labels.csv", labels,
+    mlpack::Fatal);
 
 // Print information about the data.
 std::cout << "The data in 'satellite.train.csv' has: " << std::endl;
@@ -626,9 +653,8 @@ mlpack::Save("satellite.train.labels.mod.csv", labels, mlpack::NoFatal);
 Load a dataset stored in a binary format and save it as a CSV.
 
 ```c++
-// See https://datasets.mlpack.org/iris.bin.
 arma::mat dataset;
-mlpack::Load("iris.bin",
+mlpack::Load("http://datasets.mlpack.org/iris.bin",
     dataset, mlpack::Fatal + mlpack::ArmaBin);
 
 // Save it back to disk as a CSV.
@@ -691,13 +717,13 @@ std::cout << dataset;
 Load a CSV into a 32-bit floating point matrix and print the headers (column names).
 
 ```c++
-// See https://datasets.mlpack.org/Admission_Predict.csv.
 arma::fmat dataset;
 // We have to make a TextOptions object so that we can recover the headers.
 mlpack::TextOptions opts;
 opts.Format() = mlpack::FileType::CSVASCII;
 opts.HasHeaders() = true;
-mlpack::Load("Admission_Predict.csv", dataset, opts);
+mlpack::Load("http://datasets.mlpack.org/Admission_Predict.csv", dataset,
+    opts);
 
 std::cout << "Found " << opts.Headers().size() << " columns." << std::endl;
 for (size_t i = 0; i < opts.Headers().size(); ++i)
@@ -713,10 +739,10 @@ Load a CSV containing a coordinate list into a sparse matrix and print the
 overall size of the loaded matrix.
 
 ```c++
-// See https://datasets.mlpack.org/movielens-100k.csv.
 arma::sp_mat dataset;
 // A 3-column CSV into a sparse matrix is interpreted as a coordinate list.
-mlpack::Load("movielens-100k.csv", dataset, mlpack::CSV);
+mlpack::Load("http://datasets.mlpack.org/movielens-100k.csv", dataset,
+    mlpack::CSV);
 
 std::cout << "Loaded data from movielens-100k.csv; matrix size: "
     << dataset.n_rows << " x " << dataset.n_cols << "." << std::endl;
@@ -735,23 +761,50 @@ When a remote URL is given to `Load()`:
 
  * If the URL starts with `https://`, support must be enabled with
      [`#define MLPACK_USE_HTTPS`](compile.md#configuring-mlpack-with-compile-time-definitions) before
-     including mlpack, and the program must be additionally [linked with `-lssl
-     -lcrypto`](compile.md#linking-without-the-armadillo-wrapper).
+     including mlpack, and the program must be additionally
+     [linked with `-lssl -lcrypto`](compile.md#linking-against-optional-mlpack-dependencies).
+   - If HTTPS support is not enabled, any `https://` URL is instead fetched over
+     plain `http://` (port 80).  If the server requires HTTPS or redirects
+     `http://` to `https://`, loading will fail.  In that case, enable
+     `MLPACK_USE_HTTPS` as described above.
 
- * The downloaded file will be saved to the system temporary directory (e.g. `/tmp/` on
-    Linux systems).
+ * The dataset will be added to a cache to prevent a second download if the same
+   URL is loaded again.
+   - If the server reports the same `ETag` and `Content-Length` headers for the
+     URL, the cached version will be used.
+   - The cache can be disabled with the
+     [`MLPACK_DISABLE_REMOTE_DATASET_CACHE` compilation option](compile.md#configuring-mlpack-with-compile-time-definitions).
+   - Cached files are stored under `~/.mlpack/cache/` on Linux/macOS and
+     `%APPDATA%\mlpack\cache\` on Windows, under the host and path of the URL:
+     for example, `https://datasets.mlpack.org/dir/iris.csv` is stored as
+     `datasets.mlpack.org/dir/iris.csv`.
+   - The cache directory can be overridden at compile time with
+     [`MLPACK_REMOTE_DATASET_CACHE_DIR`](compile.md#configuring-mlpack-with-compile-time-definitions).
+
+ * If zlib is available (see
+   [`MLPACK_USE_ZLIB`](compile.md#configuring-mlpack-with-compile-time-definitions)),
+   gzip-compressed files (`.csv.gz`, `.arff.gz`, etc.) are automatically
+   decompressed after download.  Local `.gz` files can also be loaded directly
+   with `Load()` (see [Loading gzip-compressed files](#loading-gzip-compressed-files)).
+
+Instead of passing a URL directly to `Load()`, it is also possible to download a
+remote dataset manually to a specific local path with the
+[`DownloadFile()`](#downloading-to-a-specific-file-with-downloadfile) function.
 
 ```c++
-// Throw an exception if loading fails with the Fatal option.
 arma::mat dataset;
 mlpack::Load("http://datasets.mlpack.org/satellite.train.csv", dataset,
     mlpack::Fatal);
+
+// If a second call to
+//     mlpack::Load("http://datasets.mlpack.org/satellite.train.csv", ...)
+// is made, the dataset does not need to be downloaded: the local cache will be
+// used (unless MLPACK_DISABLE_REMOTE_DATASET_CACHE is defined).
 
 arma::Row<size_t> labels;
 mlpack::Load("http://datasets.mlpack.org/satellite.train.labels.csv",
     labels, mlpack::Fatal);
 
-// Print information about the data.
 std::cout << "The data in 'satellite.train.csv' has: " << std::endl;
 std::cout << " - " << dataset.n_cols << " points." << std::endl;
 std::cout << " - " << dataset.n_rows << " dimensions." << std::endl;
@@ -760,6 +813,80 @@ std::cout << "The labels in 'satellite.train.labels.csv' have: " << std::endl;
 std::cout << " - " << labels.n_elem << " labels." << std::endl;
 std::cout << " - A maximum label of " << labels.max() << "." << std::endl;
 std::cout << " - A minimum label of " << labels.min() << "." << std::endl;
+```
+
+### Downloading to a specific file with `DownloadFile()`
+
+ * `DownloadFile(url, dest)`
+   - Download the file located at `url` (a `std::string`) and save it to the
+     path given with `dest` (a `std::string`).
+   - No cache is used; the file will always be downloaded.
+   - If permissions to write to `dest` are lacking, or any other failure while
+     writing is encountered, a fatal error will be reported.
+   - If the URL starts with `https://`, support must be enabled with
+     [`#define MLPACK_USE_HTTPS`](compile.md#configuring-mlpack-with-compile-time-definitions)
+     before including mlpack, and the program must be additionally
+     [linked with `-lssl -lcrypto`](compile.md#linking-without-the-armadillo-wrapper).
+
+```c++
+arma::fmat dataset;
+mlpack::TextOptions opts;
+opts.Format() = mlpack::FileType::CSVASCII;
+opts.HasHeaders() = true;
+
+// Download and save as "myDataset.csv", then load it.
+mlpack::DownloadFile("http://datasets.mlpack.org/Admission_Predict.csv",
+    "myDataset.csv");
+mlpack::Load("myDataset.csv", dataset, opts);
+
+std::cout << "Found " << opts.Headers().size() << " columns." << std::endl;
+for (size_t i = 0; i < opts.Headers().size(); ++i)
+{
+  std::cout << " - Column " << i << ": '" << opts.Headers()[i] << "'."
+      << std::endl;
+}
+```
+
+### Downloading gzip-compressed datasets
+
+When [`MLPACK_USE_ZLIB`](compile.md#configuring-mlpack-with-compile-time-definitions)
+is enabled, `DownloadFile()` automatically decompresses `.gz` files after
+downloading.
+
+```c++
+// Make sure MLPACK_USE_ZLIB is defined before including mlpack!
+#ifndef MLPACK_USE_ZLIB
+  #error "For gzip support, MLPACK_USE_ZLIB must be defined before including mlpack!"
+#endif
+
+mlpack::DownloadFile("http://datasets.mlpack.org/avocado.csv.gz",
+    "avocado.csv.gz");
+
+// The file is automatically decompressed to "avocado.csv".
+arma::mat data;
+mlpack::Load("avocado.csv", data);
+```
+
+### Loading gzip-compressed files
+
+When [`MLPACK_USE_ZLIB`](compile.md#configuring-mlpack-with-compile-time-definitions)
+is enabled, `Load()` can directly load `.gz` files.  If the file or URL has a
+`.gz` extension and contains valid gzip data, it is decompressed to a
+temporary file before loading.  The inner extension determines the file
+format (e.g. `data.csv.gz` is loaded as CSV, `data.arff.gz` as ARFF).
+
+```c++
+// Make sure MLPACK_USE_ZLIB is defined before including mlpack!
+#ifndef MLPACK_USE_ZLIB
+  #error "For gzip support, MLPACK_USE_ZLIB must be defined before including mlpack!"
+#endif
+
+arma::mat data;
+// See https://datasets.mlpack.org/avocado.csv.gz.
+mlpack::Load("avocado.csv.gz", data, mlpack::Fatal);
+
+std::cout << "Loaded " << data.n_cols << " points with "
+    << data.n_rows << " dimensions." << std::endl;
 ```
 
 ## Mixed categorical data
@@ -878,8 +1005,7 @@ mlpack::TextOptions opts;
 opts.Fatal() = true;
 opts.Categorical() = true;
 
-// See https://datasets.mlpack.org/covertype.train.arff.
-mlpack::Load("covertype.train.arff", dataset, opts);
+mlpack::Load("http://datasets.mlpack.org/covertype.train.arff", dataset, opts);
 
 // Print information about the data.
 std::cout << "The data in 'covertype.train.arff' has: " << std::endl;
@@ -892,8 +1018,8 @@ arma::Row<size_t> labels;
 // data types and extension.
 mlpack::TextOptions labelOpts;
 labelOpts.Fatal() = true;
-// See https://datasets.mlpack.org/covertype.train.labels.csv.
-mlpack::Load("covertype.train.labels.csv", labels, labelOpts);
+mlpack::Load("http://datasets.mlpack.org/covertype.train.labels.csv", labels,
+    labelOpts);
 
 
 // Print information about each dimension.
@@ -1035,7 +1161,7 @@ will be populated with the metadata of the image.
 
 Images are flattened along rows, with channel values interleaved, starting from
 the top left.  Thus, the value of the pixel at position `(x, y)` in channel `c`
-will be contained in element/row `y * (channels) + x * (width * channels) + c`
+will be contained in element/row `x * (channels) + y * (width * channels) + c`
 of the flattened vector.
 
  * Supported image loading formats are JPEG, PNG, TGA, BMP, PSD, GIF, PIC, and
@@ -1091,9 +1217,9 @@ Load a single image, but don't store the metadata (so, e.g., height, width, and
 number of channels are unavailable after loading!).
 
 ```c++
-// See https://www.mlpack.org/static/img/numfocus-logo.png.
 arma::mat image;
-mlpack::Load("numfocus-logo.png", image, mlpack::PNG);
+mlpack::Load("http://datasets.mlpack.org/images/numfocus-logo.png", image,
+    mlpack::PNG);
 
 // If we wanted image metadata, we would need to pass an ImageOptions.  See the
 // next example.
@@ -1110,11 +1236,11 @@ std::cout << "The image in 'numfocus-logo.png' has " << image.n_rows
 Load and save a single image:
 
 ```c++
-// See https://www.mlpack.org/static/img/numfocus-logo.png.
 mlpack::ImageOptions opts;
 opts.Fatal() = true;
 arma::mat matrix;
-mlpack::Load("numfocus-logo.png", matrix, opts /* format autodetected */);
+mlpack::Load("http://datasets.mlpack.org/images/numfocus-logo.png", matrix,
+    opts /* format autodetected */);
 
 // `matrix` should now contain one column.
 
@@ -1263,9 +1389,8 @@ Load a single audio file, but don't store the metadata
 (note that this means the number of channels are unavailable after loading!).
 
 ```c++
-// See https://datasets.mlpack.org/sine.wav
 arma::mat audio;
-mlpack::Load("sine.wav", audio, mlpack::WAV);
+mlpack::Load("http://datasets.mlpack.org/sine.wav", audio, mlpack::WAV);
 
 // If we wanted audio metadata, we would need to pass an AudioOptions.  See the
 // next example.
@@ -1278,11 +1403,11 @@ std::cout << "The audio file in 'file.wav' contains " << audio.n_rows
 Load and save a single audio file:
 
 ```c++
-// See https://datasets.mlpack.org/fifths.mp3
 mlpack::AudioOptions opts, opts2;
 opts.Fatal() = true;
 arma::mat matrix;
-mlpack::Load("fifths.mp3", matrix, opts /* format autodetected */);
+mlpack::Load("http://datasets.mlpack.org/fifths.mp3", matrix,
+    opts /* format autodetected */);
 
 // `matrix` contains one column.
 
@@ -1368,13 +1493,13 @@ Train a [`LinearRegression`](methods/linear_regression.md) model and save it to
 disk, then reload it.
 
 ```c++
-// See https://datasets.mlpack.org/admission_predict.csv.
 arma::mat data;
-mlpack::Load("admission_predict.csv", data, mlpack::NoFatal);
+mlpack::Load("http://datasets.mlpack.org/admission_predict.csv", data,
+    mlpack::NoFatal);
 
-// See https://datasets.mlpack.org/admission_predict.responses.csv.
 arma::rowvec responses;
-mlpack::Load("admission_predict.responses.csv", responses, mlpack::Fatal);
+mlpack::Load("http://datasets.mlpack.org/admission_predict.responses.csv",
+    responses, mlpack::Fatal);
 
 // Train a linear regression model, fitting an intercept term and using an L2
 // regularization parameter of 0.3.

@@ -68,10 +68,8 @@ bool Load(const std::string& src,
 
   if (CheckIfURL(src))
   {
-    // #ifdef to be changed to ifndef MLPACK_DISABLE_HTTPLIB the end of
-    // the integration.
-#ifdef MLPACK_ENABLE_HTTPLIB
-    success = DownloadFile(src, filename);
+#ifndef MLPACK_DISABLE_HTTPLIB
+    success = DownloadFileWithCache(src, filename);
     if (!success)
     {
       Timer::Stop("loading_data");
@@ -79,14 +77,18 @@ bool Load(const std::string& src,
           "Please check the link or the data format.", opts);
     }
 #else
-    return HandleError("HTTPLIB support is disabled, please define "
-        "MLPACK_ENABLE_HTTPLIB, to download dataset as URL.", opts);
+    return HandleError("httplib support was disabled at compile time "
+        "(MLPACK_DISABLE_HTTPLIB); rebuild without it to download a dataset "
+        "from a URL.", opts);
 #endif
   }
   else
   {
     filename = src;
   }
+
+  // If the file has a .gz extension, decompress it to a temporary file first.
+  DecompressGzipIfNeeded(filename);
 
   success = OpenFile(filename, opts, true, stream);
   if (!success)
@@ -143,7 +145,7 @@ bool Load(const std::string& src,
         // Assuming dest is a sparse matrix.
         arma::Mat<typename ObjectType::elem_type> tmp;
         AudioOptions audOpts(std::move(opts));
-        success = LoadAudio(src, tmp, audOpts);
+        success = LoadAudio(filename, tmp, audOpts);
         if (copyBack)
           opts = std::move(audOpts);
 
@@ -152,7 +154,7 @@ bool Load(const std::string& src,
       else
       {
         AudioOptions audOpts(std::move(opts));
-        success = LoadAudio(src, dest, audOpts);
+        success = LoadAudio(filename, dest, audOpts);
         if (copyBack)
           opts = std::move(audOpts);
       }

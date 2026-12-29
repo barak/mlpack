@@ -258,7 +258,9 @@ if (BUILD_JULIA_BINDINGS)
       ${CMAKE_SOURCE_DIR}/src/mlpack/bindings/julia/print_model_type_import.hpp
       ${CMAKE_SOURCE_DIR}/src/mlpack/bindings/julia/print_member_defn.hpp
       ${CMAKE_SOURCE_DIR}/src/mlpack/bindings/julia/default_param.hpp
-      ${CMAKE_SOURCE_DIR}/src/mlpack/bindings/julia/default_param_impl.hpp)
+      ${CMAKE_SOURCE_DIR}/src/mlpack/bindings/julia/default_param_impl.hpp
+      ${CMAKE_SOURCE_DIR}/src/mlpack/bindings/julia/wrapper_functions.hpp
+      ${CMAKE_SOURCE_DIR}/src/mlpack/bindings/julia/wrapper_functions_impl.hpp)
   if (BUILD_SHARED_LIBS)
     target_link_libraries(generate_jl_${name} ${MLPACK_LIBRARIES})
   else ()
@@ -292,11 +294,10 @@ endif ()
 endmacro ()
 
 macro (add_julia_class directory group_name)
-  # First add the binding definitions for each member function of the class,
-  # but don't append any serialization functions or model pointer type
-  # information.
+  # First add the binding definitions for each member function of the class.
+  # Append serialization functions for the first of the bindings.
   foreach (method ${${group_name}_VALID_METHODS})
-    add_julia_binding(${directory} "${group_name}_${method}" "true" "skip")
+    add_julia_binding("${directory}" "${group_name}_${method}" "true" "skip")
   endforeach()
 
   # Generate a file of includes so that we can include all of the _main.cpp
@@ -369,9 +370,11 @@ ${CMAKE_BINARY_DIR}/src/mlpack/bindings/julia/mlpack/build/generate_jl_group_${g
 
   # Add to the list of Julia group bindings.  These will all be appended to
   # mlpack.jl in post_julia_setup().
-  set(JULIA_GROUP_BINDINGS ${JULIA_GROUP_BINDINGS} ${group_name} PARENT_SCOPE)
+  set(JULIA_GROUP_BINDINGS ${JULIA_GROUP_BINDINGS} ${group_name})
+  set(JULIA_GROUP_BINDINGS ${JULIA_GROUP_BINDINGS} PARENT_SCOPE)
 endmacro()
 
 if (BUILD_TESTS AND BUILD_JULIA_BINDINGS)
   add_subdirectory(tests)
+  set(JULIA_GROUP_BINDINGS ${JULIA_GROUP_BINDINGS} PARENT_SCOPE)
 endif ()

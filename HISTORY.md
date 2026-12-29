@@ -1,5 +1,31 @@
 # mlpack changelog
 
+## mlpack 4.9.0
+
+_2026-12-18_
+
+ * Improve forward pass performance for convolution and `BatchNorm` layers,
+   and reduce memory allocation. (#4293).
+
+ * Fix memory issue when loading images (#4290).
+
+ * Add support for caching downloaded datasets to `Load()` (#4103).
+
+ * Templetize Scalar methods to allow using float types (#4229).
+
+ * Accelerated `LeakyReLU` ANN Layer (#4174).
+
+ * Update `LinearSVM` documentation: `Classify()` returns class scores, not
+   class probabilities (#4187).
+
+ * Add `Scale` layer for scalar multiplication of neural network layers (#4196).
+
+ * Check that Julia models are trained when calling `predict()` (#4195).
+
+ * Update `RangeSearch` API to match `NeighborSearch` API and use the
+   `TreeSearchStrategy` enum to control search behavior; old functions are
+   deprecated and will be removed in mlpack 5.0.0 (#TODO).
+
 ## mlpack 4.8.0
 
 _2026-06-07_
@@ -28,6 +54,13 @@ _2026-06-07_
    newer Armadillo versions (#4149).
 
  * Fix `CoverTree` compilation errors with non-default element types (#4160).
+
+ * Significant efficiency improvements (5-10x) for `CoverTree` construction
+   (#4164).
+
+ * Refactor bindings for regression and classification methods providing a
+   unified class interface (#4122, #4132, #4161, #4170, #4171, #4180, #4182,
+   #4186, #4188, #4189, #4202, #4203)
 
 ## mlpack 4.7.0
 

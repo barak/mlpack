@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.11)
+cmake_minimum_required(VERSION 3.19)
 project(mlpack C CXX)
 
 include(CMake/CheckHash.cmake)
@@ -17,10 +17,14 @@ option(DOWNLOAD_DEPENDENCIES "Automatically download dependencies if not availab
 option(BUILD_GO_SHLIB "Build Go shared library." OFF)
 option(USE_PRECOMPILED_HEADERS "Use precompiled headers for mlpack_test build." ON)
 option(USE_SYSTEM_STB "Use system STB instead of version bundled with mlpack." OFF)
+option(DISABLE_STB "Disable STB support with mlpack." OFF)
 option(USE_SYSTEM_DR_LIBS "Use system dr_libs instead of version bundled with mlpack." OFF)
+option(DISABLE_DR_LIBS "Disable dr_libs (audio) support within mlpack." OFF)
 option(USE_SYSTEM_HTTPLIB "Use system httplib instead of version bundled with mlpack." OFF)
-option(ENABLE_HTTPLIB "Enable httplib support with mlpack." OFF)
 option(DISABLE_HTTPLIB "Disable httplib support with mlpack." OFF)
+option(DISABLE_REMOTE_DATASET_CACHE "Disable caching of downloaded datasets." OFF)
+set(REMOTE_DATASET_CACHE_DIR "" CACHE STRING "Override the directory where cached datasets are stored.")
+option(ENABLE_ZLIB "Enable zlib (gzip) support for dataset loading." OFF)
 
 if (NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE "Release")
@@ -225,8 +229,6 @@ if (CMAKE_BUILD_TYPE STREQUAL "Debug" OR DEBUG)
       set(MLPACK_LIBRARIES ${MLPACK_LIBRARIES} ${LIBBFD_LIBRARIES}
           ${LIBDL_LIBRARIES})
       set(BFD_DL_AVAILABLE "YES")
-    else()
-      message(WARNING "No libBFD and/or libDL has been found!")
     endif()
   endif()
 endif()
@@ -251,22 +253,44 @@ if (USE_SYSTEM_STB)
   set(MLPACK_USE_SYSTEM_STB ON)
 endif ()
 
+# If the user would like to disable STB for embedded system
+if (DISABLE_STB)
+  set(MLPACK_DISABLE_STB ON)
+endif ()
+
 if (USE_SYSTEM_DR_LIBS)
   set(MLPACK_USE_SYSTEM_DR_LIBS ON)
+endif ()
+
+# If the user would like to disable dr_libs (audio) for embedded systems
+if (DISABLE_DR_LIBS)
+  set(MLPACK_DISABLE_DR_LIBS ON)
 endif ()
 
 if (USE_SYSTEM_HTTPLIB)
   set(MLPACK_USE_SYSTEM_HTTPLIB ON)
 endif ()
 
-# Flag to be removed after release
-if (ENABLE_HTTPLIB)
-  set(MLPACK_ENABLE_HTTPLIB ON)
-endif ()
-
 # If the user would like to disable httplib for embedded system
 if (DISABLE_HTTPLIB)
   set(MLPACK_DISABLE_HTTPLIB ON)
+endif ()
+
+if (DISABLE_REMOTE_DATASET_CACHE)
+  set(MLPACK_DISABLE_REMOTE_DATASET_CACHE ON)
+endif ()
+
+if (ENABLE_ZLIB)
+  find_package(ZLIB REQUIRED)
+  if (ZLIB_FOUND)
+    set(USE_ZLIB ON)
+    set(MLPACK_LIBRARIES ${MLPACK_LIBRARIES} ${ZLIB_LIBRARIES})
+    set(MLPACK_INCLUDE_DIRS ${MLPACK_INCLUDE_DIRS} ${ZLIB_INCLUDE_DIRS})
+  endif ()
+endif ()
+
+if (REMOTE_DATASET_CACHE_DIR)
+  set(MLPACK_REMOTE_DATASET_CACHE_DIR "${REMOTE_DATASET_CACHE_DIR}")
 endif ()
 
 set(MLPACK_DONT_FIND_MLPACK 1)
@@ -367,9 +391,19 @@ if (USE_SYSTEM_STB)
       "#define MLPACK_USE_SYSTEM_STB\n" CONFIG_CONTENTS "${CONFIG_CONTENTS}")
 endif()
 
+if (DISABLE_STB)
+  string(REGEX REPLACE "// #define MLPACK_DISABLE_STB\n"
+      "#define MLPACK_DISABLE_STB\n" CONFIG_CONTENTS "${CONFIG_CONTENTS}")
+endif()
+
 if (USE_SYSTEM_DR_LIBS)
   string(REGEX REPLACE "// #define MLPACK_USE_SYSTEM_DR_LIBS\n"
       "#define MLPACK_USE_SYSTEM_DR_LIBS\n" CONFIG_CONTENTS "${CONFIG_CONTENTS}")
+endif()
+
+if (DISABLE_DR_LIBS)
+  string(REGEX REPLACE "// #define MLPACK_DISABLE_DR_LIBS\n"
+      "#define MLPACK_DISABLE_DR_LIBS\n" CONFIG_CONTENTS "${CONFIG_CONTENTS}")
 endif()
 
 if (USE_SYSTEM_HTTPLIB)
@@ -377,14 +411,26 @@ if (USE_SYSTEM_HTTPLIB)
       "#define MLPACK_USE_SYSTEM_HTTPLIB\n" CONFIG_CONTENTS "${CONFIG_CONTENTS}")
 endif()
 
-if (ENABLE_HTTPLIB)
-  string(REGEX REPLACE "// #define MLPACK_ENABLE_HTTPLIB\n"
-      "#define MLPACK_ENABLE_HTTPLIB\n" CONFIG_CONTENTS "${CONFIG_CONTENTS}")
-endif()
-
 if (DISABLE_HTTPLIB)
   string(REGEX REPLACE "// #define MLPACK_DISABLE_HTTPLIB\n"
-      "#define MLPACK_DISALBLE_HTTPLIB\n" CONFIG_CONTENTS "${CONFIG_CONTENTS}")
+      "#define MLPACK_DISABLE_HTTPLIB\n" CONFIG_CONTENTS "${CONFIG_CONTENTS}")
+endif()
+
+if (USE_ZLIB)
+  string(REGEX REPLACE "// #define MLPACK_USE_ZLIB\n"
+      "#define MLPACK_USE_ZLIB\n" CONFIG_CONTENTS "${CONFIG_CONTENTS}")
+endif()
+
+if (DISABLE_REMOTE_DATASET_CACHE)
+  string(REGEX REPLACE "// #define MLPACK_DISABLE_REMOTE_DATASET_CACHE\n"
+      "#define MLPACK_DISABLE_REMOTE_DATASET_CACHE\n" CONFIG_CONTENTS
+      "${CONFIG_CONTENTS}")
+endif()
+
+if (REMOTE_DATASET_CACHE_DIR)
+  string(REGEX REPLACE "// #define MLPACK_REMOTE_DATASET_CACHE_DIR.*$\n"
+      "#define MLPACK_REMOTE_DATASET_CACHE_DIR \"${REMOTE_DATASET_CACHE_DIR}\"\n" CONFIG_CONTENTS
+      "${CONFIG_CONTENTS}")
 endif()
 
 if (STB_INCLUDE_DIR)
@@ -406,6 +452,7 @@ add_definitions(-DMLPACK_CUSTOM_CONFIG_FILE=mlpack/config-local.hpp)
 # Finally, add any cross-compilation support libraries (they may need to come
 # last).  If we are not cross-compiling, no changes will happen here.
 set(MLPACK_LIBRARIES ${MLPACK_LIBRARIES} ${CROSS_COMPILE_SUPPORT_LIBRARIES})
+list(REMOVE_DUPLICATES MLPACK_LIBRARIES)
 
 # Recurse into the rest of the project.
 add_subdirectory(src/mlpack)

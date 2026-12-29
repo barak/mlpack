@@ -2480,6 +2480,43 @@ TEST_CASE("NonExistentFileARFFTest", "[LoadSaveTest][tiny]")
 }
 
 /**
+ * An @attribute declaration without a name and a type should be rejected.
+ */
+TEST_CASE("ARFFMissingAttributeTypeTest", "[LoadSaveTest][tiny]")
+{
+  // No name and no type.
+  fstream f;
+  f.open("test.arff", fstream::out);
+  f << "@relation test" << endl;
+  f << "@attribute" << endl;
+  f << "@data" << endl;
+  f << "1" << endl;
+  f.close();
+
+  arma::mat dataset;
+  DatasetInfo info;
+  REQUIRE_THROWS(LoadARFF("test.arff", dataset, info, true, true));
+
+  // When fatal is false, LoadARFF() should fail without throwing.
+  DatasetInfo info2;
+  REQUIRE(LoadARFF("test.arff", dataset, info2, false, true) == false);
+
+  // A name but no type.
+  f.open("test.arff", fstream::out);
+  f << "@relation test" << endl;
+  f << "@attribute a numeric" << endl;
+  f << "@attribute b" << endl;
+  f << "@data" << endl;
+  f << "1, 2" << endl;
+  f.close();
+
+  DatasetInfo info3;
+  REQUIRE_THROWS(LoadARFF("test.arff", dataset, info3, true, true));
+
+  remove("test.arff");
+}
+
+/**
  * A test to check whether the arff loader is case insensitive to declarations:
  * @relation, @attribute, @data.
  */
@@ -2533,6 +2570,73 @@ TEST_CASE("CategoryCaseTest", "[LoadSaveTest][tiny]")
       std::runtime_error);
 
   remove("test.arff");
+}
+
+/**
+ * A categorical attribute with an empty set of categories should be rejected.
+ */
+TEST_CASE("ARFFEmptyCategoriesTest", "[LoadSaveTest][tiny]")
+{
+  fstream f;
+  f.open("test.arff", fstream::out);
+  f << "@relation test" << endl;
+  f << "@attribute a numeric" << endl;
+  f << "@attribute b {}" << endl;
+  f << "@data" << endl;
+  f << "1, x" << endl;
+  f.close();
+
+  arma::mat dataset;
+  DatasetInfo info;
+  REQUIRE_THROWS(LoadARFF("test.arff", dataset, info, true, true));
+
+  // When fatal is false, LoadARFF() should fail without throwing.
+  DatasetInfo info2;
+  REQUIRE(LoadARFF("test.arff", dataset, info2, false, true) == false);
+
+  // Whitespace inside the braces is still an empty set.
+  f.open("test.arff", fstream::out);
+  f << "@relation test" << endl;
+  f << "@attribute b { }" << endl;
+  f << "@data" << endl;
+  f << "x" << endl;
+  f.close();
+
+  DatasetInfo info3;
+  REQUIRE_THROWS(LoadARFF("test.arff", dataset, info3, true, true));
+
+  remove("test.arff");
+}
+
+/**
+ * Ensure that ARFF files with or without a trailing newline can be loaded correctly.
+ */
+TEST_CASE("ARFFTrailingNewlineTest", "[LoadSaveTest][tiny]")
+{
+  for (const bool trailingNewline : { true, false })
+  {
+    fstream f;
+    f.open("test.arff", fstream::out | fstream::binary);
+    f << "@relation test\n";
+    f << "@attribute a numeric\n";
+    f << "@attribute b numeric\n";
+    f << "@data\n";
+    f << "1, 2\n";
+    f << "3, 4\n";
+    f << "5, 6";
+    if (trailingNewline)
+      f << "\n";
+    f.close();
+
+    arma::mat dataset;
+    TextOptions opts;
+
+    REQUIRE(Load("test.arff", dataset, opts) == true);
+    REQUIRE(dataset.n_rows == 2);
+    REQUIRE(dataset.n_cols == 3);
+
+    remove("test.arff");
+  }
 }
 
 /**
@@ -3450,7 +3554,6 @@ TEST_CASE("LoadCSVSemicolonMissingToNanHeaderInOptions", "[LoadSaveTest][tiny]")
 }
 
 #ifndef MLPACK_DISABLE_HTTPLIB
-#ifdef MLPACK_ENABLE_HTTPLIB
 
 TEST_CASE("URLTests", "[LoadSaveTest]")
 {
@@ -3653,7 +3756,7 @@ TEST_CASE("URLTests", "[LoadSaveTest]")
 TEST_CASE("DownLoadFileOnlyAndLoad", "[LoadSaveTest]")
 {
   arma::mat dataset;
-  REQUIRE(Load("http://datasets.mlpack.org/iris_centroids.csv",
+  REQUIRE(Load("https://datasets.mlpack.org/iris_centroids.csv",
         dataset, Fatal + Transpose) == true);
 }
 
@@ -3661,7 +3764,7 @@ TEST_CASE("DownLoadFileOnlyAndLoadCategorical", "[LoadSaveTest]")
 {
   arma::mat dataset;
   TextOptions opts = Fatal + Categorical;
-  REQUIRE(Load("http://datasets.mlpack.org/iris.arff",
+  REQUIRE(Load("https://datasets.mlpack.org/iris.arff",
         dataset, opts) == true);
 }
 
@@ -3672,7 +3775,6 @@ TEST_CASE("DownLoad404File", "[LoadSaveTest]")
         dataset, Fatal + Transpose), std::runtime_error);
 }
 
-#endif
 #endif
 
 #endif
@@ -3750,6 +3852,8 @@ TEST_CASE("SaveCSVWithHeaders", "[LoadSaveTest][tiny]")
 
   remove("test.csv");
 }
+
+#ifndef MLPACK_DISABLE_DR_LIBS
 
 //
 // The audio files below are published under the CC-0 license.
@@ -4556,3 +4660,450 @@ TEMPLATE_TEST_CASE("SaveWavCheck64bps", "[LoadSaveTest]",
 
   remove("test_roundtrip.wav");
 }
+
+#endif // MLPACK_DISABLE_DR_LIBS
+
+#ifndef MLPACK_DISABLE_HTTPLIB
+
+/**
+ * Test that DownloadFile() downloads a file to a user-specified destination.
+ */
+TEST_CASE("DownloadFileTest", "[LoadSaveTest]")
+{
+  std::string dest = "test_download_iris.csv";
+  remove(dest.c_str());
+
+  REQUIRE(DownloadFile("https://datasets.mlpack.org/iris.csv", dest) == true);
+  REQUIRE(std::filesystem::exists(dest));
+  REQUIRE(std::filesystem::file_size(dest) > 0);
+
+  arma::mat data;
+  REQUIRE(Load(dest, data) == true);
+  REQUIRE(data.n_rows == 4);
+  REQUIRE(data.n_cols == 150);
+
+  remove(dest.c_str());
+}
+
+/**
+ * Test that Load() with a URL uses the cache, the first call downloads, the
+ * second call uses the cache.
+ */
+TEST_CASE("LoadURLCacheTest", "[LoadSaveTest]")
+{
+  std::string cacheDir = GetCacheDir();
+  std::string manifestPath =
+      (std::filesystem::path(cacheDir) / "cache_manifest.csv").string();
+  std::string cachedFile =
+      (std::filesystem::path(cacheDir) / "datasets.mlpack.org" /
+      "iris.csv").string();
+
+  remove(cachedFile.c_str());
+  remove(manifestPath.c_str());
+
+  // Download and cache.
+  arma::mat data1;
+  REQUIRE(Load("https://datasets.mlpack.org/iris.csv", data1, Fatal) == true);
+  REQUIRE(data1.n_rows == 4);
+  REQUIRE(data1.n_cols == 150);
+
+  REQUIRE(std::filesystem::exists(manifestPath));
+  REQUIRE(std::filesystem::exists(cachedFile));
+
+  auto mtime1 = std::filesystem::last_write_time(cachedFile);
+
+  // Use the cache instead of download.
+  arma::mat data2;
+  REQUIRE(Load("https://datasets.mlpack.org/iris.csv", data2, Fatal) == true);
+  REQUIRE(data2.n_rows == 4);
+  REQUIRE(data2.n_cols == 150);
+
+  auto mtime2 = std::filesystem::last_write_time(cachedFile);
+  REQUIRE(mtime1 == mtime2);
+
+  REQUIRE(arma::approx_equal(data1, data2, "absdiff", 1e-10));
+
+  remove(cachedFile.c_str());
+  remove(manifestPath.c_str());
+}
+
+/**
+ * Test that the directories of the URL are kept in the cache path.
+ */
+TEST_CASE("CacheURLSubdirectoryTest", "[LoadSaveTest]")
+{
+  std::string cacheDir = GetCacheDir();
+  std::string manifestPath =
+      (std::filesystem::path(cacheDir) / "cache_manifest.csv").string();
+  std::string cachedFile =
+      (std::filesystem::path(cacheDir) / "datasets.mlpack.org" / "images" /
+      "mlpack-favicon.png").string();
+
+  remove(cachedFile.c_str());
+  remove(manifestPath.c_str());
+
+  std::string filename;
+  REQUIRE(DownloadFileWithCache(
+      "https://datasets.mlpack.org/images/mlpack-favicon.png", filename));
+  REQUIRE(filename == cachedFile);
+  REQUIRE(std::filesystem::exists(cachedFile));
+
+  remove(cachedFile.c_str());
+  remove(manifestPath.c_str());
+}
+
+/**
+ * Test that GetCacheDir() creates the directory and returns a valid path.
+ */
+TEST_CASE("GetCacheDirTest", "[LoadSaveTest]")
+{
+  const std::string dir = GetCacheDir();
+  REQUIRE(!dir.empty());
+  REQUIRE(std::filesystem::is_directory(dir));
+}
+
+/**
+ * Test LoadManifest/SaveManifest.
+ */
+TEST_CASE("ManifestLoadSave", "[LoadSaveTest]")
+{
+  const std::string cacheDir = GetCacheDir();
+  const std::string manifestPath =
+      (std::filesystem::path(cacheDir) / "cache_manifest.csv").string();
+
+  remove(manifestPath.c_str());
+
+  CacheManifest manifest;
+  manifest["https://example.com/a.csv"] =
+      std::make_tuple("\"etag-a\"", (size_t) 100, cacheDir + "/a.csv");
+  manifest["https://example.com/b.csv"] =
+      std::make_tuple("\"etag-b\"", (size_t) 200, cacheDir + "/b.csv");
+
+  REQUIRE(SaveManifest(cacheDir, manifest) == true);
+
+  CacheManifest loaded;
+  REQUIRE(LoadManifest(cacheDir, loaded) == true);
+  REQUIRE(loaded.size() == 2);
+
+  REQUIRE(loaded.count("https://example.com/a.csv") == 1);
+  REQUIRE(std::get<0>(loaded["https://example.com/a.csv"]) == "\"etag-a\"");
+  REQUIRE(std::get<1>(loaded["https://example.com/a.csv"]) == 100);
+
+  REQUIRE(loaded.count("https://example.com/b.csv") == 1);
+  REQUIRE(std::get<0>(loaded["https://example.com/b.csv"]) == "\"etag-b\"");
+  REQUIRE(std::get<1>(loaded["https://example.com/b.csv"]) == 200);
+
+  remove(manifestPath.c_str());
+}
+
+/**
+ * Test cache invalidation and tampering with the manifest (wrong ETag and size).
+ * The next Load() function call with the same URL must detect the mismatch
+ * therefore re-downloading the data.
+ */
+TEST_CASE("CacheInvalidationTest", "[LoadSaveTest]")
+{
+  std::string cacheDir = GetCacheDir();
+  std::string manifestPath =
+      (std::filesystem::path(cacheDir) / "cache_manifest.csv").string();
+  std::string cachedFile =
+      (std::filesystem::path(cacheDir) / "datasets.mlpack.org" /
+      "iris.csv").string();
+
+  remove(cachedFile.c_str());
+  remove(manifestPath.c_str());
+
+  arma::mat originalData;
+  REQUIRE(Load("https://datasets.mlpack.org/iris.csv", originalData,
+      Fatal) == true);
+  REQUIRE(originalData.n_rows == 4);
+  REQUIRE(originalData.n_cols == 150);
+  REQUIRE(std::filesystem::exists(manifestPath));
+  REQUIRE(std::filesystem::exists(cachedFile));
+
+  // Change the ETag and the size
+  CacheManifest manifest;
+  REQUIRE(LoadManifest(cacheDir, manifest) == true);
+  REQUIRE(manifest.count("https://datasets.mlpack.org/iris.csv") == 1);
+  manifest["https://datasets.mlpack.org/iris.csv"] =
+      std::make_tuple("\"fake-etag-corrupted\"", (size_t) 42, cachedFile);
+  REQUIRE(SaveManifest(cacheDir, manifest) == true);
+
+  // Also change the data, this might not be necessary.
+  std::ofstream out(cachedFile, std::ios::trunc);
+  REQUIRE(out.is_open());
+  out << "this,is,corrupted,data\n1,2,3,4\n";
+
+  arma::mat reloadedData;
+  REQUIRE(Load("https://datasets.mlpack.org/iris.csv", reloadedData,
+      Fatal) == true);
+  REQUIRE(reloadedData.n_rows == 4);
+  REQUIRE(reloadedData.n_cols == 150);
+
+  // Check that the downloaded data is equal to the original loaded data.
+  REQUIRE(arma::approx_equal(originalData, reloadedData, "absdiff", 1e-10));
+
+  remove(cachedFile.c_str());
+  remove(manifestPath.c_str());
+}
+
+#ifdef MLPACK_USE_ZLIB
+
+/**
+ * Test IsGzipFile() with a real .gz file and a plain .csv file.
+ */
+TEST_CASE("IsGzipFileTest", "[LoadSaveTest]")
+{
+  std::string gzDest = "test_gzip_detect.csv.gz";
+  remove(gzDest.c_str());
+  REQUIRE(DownloadFile("https://datasets.mlpack.org/avocado.csv.gz",
+      gzDest) == true);
+  REQUIRE(IsGzipFile(gzDest) == true);
+  remove(gzDest.c_str());
+
+  std::string csvDest = "test_gzip_detect.csv";
+  remove(csvDest.c_str());
+  REQUIRE(DownloadFile("https://datasets.mlpack.org/iris.csv",
+      csvDest) == true);
+  REQUIRE(IsGzipFile(csvDest) == false);
+  remove(csvDest.c_str());
+}
+
+/**
+ * Test DecompressGzFile() on a downloaded .gz file.
+ */
+TEST_CASE("DecompressGzFileDownloadTest", "[LoadSaveTest]")
+{
+  std::string gzFile = "test_decompress.csv.gz";
+  std::string csvFile = "test_decompress.csv";
+  remove(gzFile.c_str());
+  remove(csvFile.c_str());
+
+  REQUIRE(DownloadFile("https://datasets.mlpack.org/avocado.csv.gz",
+      gzFile) == true);
+  REQUIRE(IsGzipFile(gzFile) == true);
+
+  REQUIRE_NOTHROW(DecompressGzFile(gzFile, csvFile));
+  REQUIRE(std::filesystem::exists(csvFile));
+  REQUIRE(std::filesystem::file_size(csvFile) > 0);
+
+  arma::mat data;
+  REQUIRE(Load(csvFile, data) == true);
+  REQUIRE(data.n_rows > 0);
+  REQUIRE(data.n_cols > 0);
+
+  remove(gzFile.c_str());
+  remove(csvFile.c_str());
+}
+
+/**
+ * Test that Load() with a .csv.gz URL works transparently.
+ */
+TEST_CASE("LoadGzipCSVFromURL", "[LoadSaveTest]")
+{
+  std::string cacheDir = GetCacheDir();
+  std::string manifestPath =
+      (std::filesystem::path(cacheDir) / "cache_manifest.csv").string();
+  std::string cachedFile =
+      (std::filesystem::path(cacheDir) / "datasets.mlpack.org" /
+      "avocado.csv").string();
+  std::string cachedGz =
+      (std::filesystem::path(cacheDir) / "datasets.mlpack.org" /
+      "avocado.csv.gz").string();
+  remove(cachedFile.c_str());
+  remove(cachedGz.c_str());
+  remove(manifestPath.c_str());
+
+  arma::mat data;
+  REQUIRE(Load("https://datasets.mlpack.org/avocado.csv.gz", data,
+      Fatal) == true);
+  REQUIRE(data.n_rows > 0);
+  REQUIRE(data.n_cols > 0);
+
+  REQUIRE(std::filesystem::exists(cachedFile));
+  REQUIRE(std::filesystem::exists(cachedGz));
+
+  remove(cachedFile.c_str());
+  remove(cachedGz.c_str());
+  remove(manifestPath.c_str());
+}
+
+/**
+ * Download a .gz file, decompress it manually, load the result, then load the
+ * same .gz URL through Load() (full auto-decompress pipeline), and verify that
+ * both produce identical matrices.
+ */
+TEST_CASE("GzipVsUncompressedDownloadTest", "[LoadSaveTest]")
+{
+  std::string gzFile = "test_gz_vs_csv.csv.gz";
+  std::string csvFile = "test_gz_vs_csv.csv";
+  remove(gzFile.c_str());
+  remove(csvFile.c_str());
+
+  REQUIRE(DownloadFile("https://datasets.mlpack.org/avocado.csv.gz",
+      gzFile) == true);
+  REQUIRE_NOTHROW(DecompressGzFile(gzFile, csvFile));
+
+  arma::mat dataFromManual;
+  REQUIRE(Load(csvFile, dataFromManual) == true);
+  REQUIRE(dataFromManual.n_rows > 0);
+  REQUIRE(dataFromManual.n_cols > 0);
+
+  std::string cacheDir = GetCacheDir();
+  std::string manifestPath =
+      (std::filesystem::path(cacheDir) / "cache_manifest.csv").string();
+  std::string cachedCsv =
+      (std::filesystem::path(cacheDir) / "datasets.mlpack.org" /
+      "avocado.csv").string();
+  std::string cachedGz =
+      (std::filesystem::path(cacheDir) / "datasets.mlpack.org" /
+      "avocado.csv.gz").string();
+  remove(cachedCsv.c_str());
+  remove(cachedGz.c_str());
+  remove(manifestPath.c_str());
+
+  arma::mat dataFromPipeline;
+  REQUIRE(Load("https://datasets.mlpack.org/avocado.csv.gz", dataFromPipeline,
+      Fatal) == true);
+
+  REQUIRE(dataFromManual.n_rows == dataFromPipeline.n_rows);
+  REQUIRE(dataFromManual.n_cols == dataFromPipeline.n_cols);
+  REQUIRE(arma::approx_equal(dataFromManual, dataFromPipeline,
+      "absdiff", 1e-10));
+
+  remove(gzFile.c_str());
+  remove(csvFile.c_str());
+  remove(cachedCsv.c_str());
+  remove(cachedGz.c_str());
+  remove(manifestPath.c_str());
+}
+
+/**
+ * Test that caching works with .gz files: second load uses the cache.
+ */
+TEST_CASE("GzipCacheTest", "[LoadSaveTest]")
+{
+  std::string cacheDir = GetCacheDir();
+  std::string manifestPath =
+      (std::filesystem::path(cacheDir) / "cache_manifest.csv").string();
+  std::string cachedFile =
+      (std::filesystem::path(cacheDir) / "datasets.mlpack.org" /
+      "avocado.csv").string();
+  std::string cachedGz =
+      (std::filesystem::path(cacheDir) / "datasets.mlpack.org" /
+      "avocado.csv.gz").string();
+  remove(cachedFile.c_str());
+  remove(cachedGz.c_str());
+  remove(manifestPath.c_str());
+
+  arma::mat data1;
+  REQUIRE(Load("https://datasets.mlpack.org/avocado.csv.gz", data1,
+      Fatal) == true);
+  REQUIRE(std::filesystem::exists(cachedFile));
+
+  auto mtime1 = std::filesystem::last_write_time(cachedFile);
+  auto mtimeGz1 = std::filesystem::last_write_time(cachedGz);
+
+  arma::mat data2;
+  REQUIRE(Load("https://datasets.mlpack.org/avocado.csv.gz", data2,
+      Fatal) == true);
+
+  auto mtime2 = std::filesystem::last_write_time(cachedFile);
+  auto mtimeGz2 = std::filesystem::last_write_time(cachedGz);
+  REQUIRE(mtime1 == mtime2);
+  REQUIRE(mtimeGz1 == mtimeGz2);
+
+  REQUIRE(arma::approx_equal(data1, data2, "absdiff", 1e-10));
+
+  remove(cachedFile.c_str());
+  remove(cachedGz.c_str());
+  remove(manifestPath.c_str());
+}
+
+
+/**
+ * Helper: create a CSV string and compress it to a .gz file using zlib.
+ */
+inline void CreateGzipCSV(const std::string& gzPath, const std::string& csv)
+{
+  gzFile gz = gzopen(gzPath.c_str(), "wb");
+  REQUIRE(gz != nullptr);
+  int written = gzwrite(gz, csv.data(), csv.size());
+  REQUIRE(written == (int) csv.size());
+  gzclose(gz);
+}
+
+/**
+ * Test DecompressGzFile() (the standalone zlib-based decompressor).
+ */
+TEST_CASE("DecompressGzFileTest", "[LoadSaveTest][tiny]")
+{
+  std::string csv = "1,2,3\n4,5,6\n7,8,9\n";
+  std::string gzPath = "test_decompress_gz.csv.gz";
+  std::string csvPath = "test_decompress_gz.csv";
+  remove(gzPath.c_str());
+  remove(csvPath.c_str());
+
+  CreateGzipCSV(gzPath, csv);
+  REQUIRE(IsGzipFile(gzPath));
+  REQUIRE_NOTHROW(DecompressGzFile(gzPath, csvPath));
+
+  REQUIRE(std::filesystem::exists(csvPath));
+  std::ifstream in(csvPath);
+  std::string content((std::istreambuf_iterator<char>(in)),
+                       std::istreambuf_iterator<char>());
+  REQUIRE(content == csv);
+
+  remove(gzPath.c_str());
+  remove(csvPath.c_str());
+}
+
+/**
+ * Test that Load() can transparently load a local .csv.gz file.
+ */
+TEST_CASE("LoadLocalGzipCSVTest", "[LoadSaveTest][tiny]")
+{
+  std::string csv = "1,2,3\n4,5,6\n7,8,9\n";
+  std::string gzPath = "test_load_local.csv.gz";
+  remove(gzPath.c_str());
+
+  CreateGzipCSV(gzPath, csv);
+
+  arma::mat data;
+  REQUIRE(Load(gzPath, data) == true);
+  REQUIRE(data.n_rows == 3);
+  REQUIRE(data.n_cols == 3);
+  REQUIRE(data(0, 0) == Approx(1.0));
+  REQUIRE(data(2, 2) == Approx(9.0));
+
+  remove(gzPath.c_str());
+}
+
+/**
+ * Test that IsGzipFile() returns false for a plain (non-gzip) file.
+ */
+TEST_CASE("IsGzipFilePlainFileTest", "[LoadSaveTest][tiny]")
+{
+  std::string path = "test_plain.csv";
+  remove(path.c_str());
+
+  std::ofstream out(path);
+  out << "1,2,3\n4,5,6\n";
+  out.close();
+
+  REQUIRE(IsGzipFile(path) == false);
+
+  remove(path.c_str());
+}
+
+/**
+ * Test that IsGzipFile() returns false for a non-existent file.
+ */
+TEST_CASE("IsGzipFileMissingFileTest", "[LoadSaveTest][tiny]")
+{
+  REQUIRE(IsGzipFile("does_not_exist.csv.gz") == false);
+}
+
+#endif // MLPACK_USE_ZLIB
+
+#endif
