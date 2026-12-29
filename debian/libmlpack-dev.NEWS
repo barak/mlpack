@@ -1,0 +1,8 @@
+mlpack (4.9.0-1) unstable; urgency=medium
+
+  libmlpack-dev now uses the packaged cpp-httplib, which is a shared library
+  rather than header-only. Programs which use mlpack's data loading functions
+  must be linked with -lcpp-httplib as well as -larmadillo. The flags given
+  by "pkgconf --libs mlpack" include it.
+
+ -- Barak A. Pearlmutter <bap@debian.org>  Tue, 29 Dec 2026 18:00:00 +0000

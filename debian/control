@@ -2,17 +2,24 @@ Source: mlpack
 Section: libs
 Maintainer: Debian Science Maintainers <debian-science-maintainers@lists.alioth.debian.org>
 Uploaders: Barak A. Pearlmutter <bap@debian.org>
-Build-Depends: cmake, debhelper-compat (= 13),
-		python3-numpy-dev,
-		pkgconf,
-		ccache,
-		libcereal-dev,
+Build-Depends: debhelper-compat (= 14),
+		dh-sequence-numpy3,
+		dh-sequence-python3,
+		cmake,
+		cython3,
 		libarmadillo-dev,
+		libcereal-dev,
+		libcpp-httplib-dev,
 		libensmallen-dev (>= 2.10.0),
 		libstb-dev,
-		dh-python, dh-sequence-python3,
-		python3, python3-dev, python3-pandas, python3-numpy, cython3, python3-setuptools,
-		python3-pytest-runner, python3-pip,
+		pkgconf,
+		python3,
+		python3-dev,
+		python3-numpy,
+		python3-pandas,
+		python3-pip (>= 26.3~),
+		python3-setuptools,
+		python3-wheel,
 		txt2man,
 Standards-Version: 4.7.4
 Homepage: https://www.mlpack.org/
@@ -23,12 +30,11 @@ Package: libmlpack-dev
 Section: libdevel
 Architecture: any
 Multi-Arch: same
-Pre-Depends: ${misc:Pre-Depends}
-Depends: ${misc:Depends},
-	 libensmallen-dev (>= 2.10.0),
+Depends: libensmallen-dev (>= 2.10.0),
 	 libarmadillo-dev, liblapack-dev,
-	 libcereal-dev
-Recommends: libstb-dev
+	 libcereal-dev,
+	 libcpp-httplib-dev,
+	 libstb-dev
 Suggests: mlpack-doc
 Description: intuitive, fast, scalable C++ machine learning library (development libs)
  This package contains the mlpack Library development files.
@@ -42,8 +48,6 @@ Description: intuitive, fast, scalable C++ machine learning library (development
 Package: python3-mlpack
 Architecture: any
 Section: python
-Depends: ${misc:Depends}, ${shlibs:Depends},
-	 ${python3:Depends}
 Description: intuitive, fast, scalable C++ machine learning library (Python bindings)
  This package contains Python bindings for the mlpack Library.
  .
@@ -56,8 +60,6 @@ Description: intuitive, fast, scalable C++ machine learning library (Python bind
 Package: mlpack-bin
 Section: science
 Architecture: any
-Pre-Depends: ${misc:Pre-Depends}
-Depends: ${misc:Depends}, ${shlibs:Depends}
 Description: intuitive, fast, scalable C++ machine learning library (binaries)
  This package contains example binaries using the mlpack Library.
  .
@@ -71,8 +73,6 @@ Package: mlpack-doc
 Section: doc
 Architecture: all
 Multi-Arch: foreign
-Pre-Depends: ${misc:Pre-Depends}
-Depends: ${misc:Depends}, libjs-jquery
 Description: intuitive, fast, scalable C++ machine learning library (documentation)
  This package contains documentation for the mlpack Library.
  .

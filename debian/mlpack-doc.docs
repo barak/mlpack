@@ -4,6 +4,7 @@ UPDATING.txt
 CONTRIBUTING.md
 
 doc/developer
+doc/embedded
 doc/joss_paper
 doc/quickstart
 doc/user

@@ -66,7 +66,7 @@ TAKE_IT_TO_GO=OFF
 WHY_R_WHY_NOT=OFF
 
 %:
-	dh $@ --with python3 --buildsystem=cmake ${DH_FLAGS}
+	dh $@ --buildsystem=cmake ${DH_FLAGS}
 
 # ON or OFF
 # Fails as of 4.2.0, "17 < 17"
@@ -74,7 +74,6 @@ BUILD_TESTS=OFF
 
 override_dh_auto_configure:
 	dh_auto_configure -- -DCMAKE_LIBRARY_PATH=$(DEB_HOST_MULTIARCH) \
-		-DDEBUG=ON \
 		-DPROFILE=OFF \
 		-DARMA_EXTRA_DEBUG=OFF \
 		-DBUILD_CLI_EXECUTABLES=ON \
@@ -86,7 +85,9 @@ override_dh_auto_configure:
 		-DBUILD_TESTS=$(BUILD_TESTS) \
 		-DBUILD_SHARED_LIBS=ON \
 		-DDISABLE_DOWNLOADS=ON \
+		-DUSE_SYSTEM_STB=ON \
 		-DSTB_IMAGE_INCLUDE_DIR=/usr/include/stb \
+		-DUSE_SYSTEM_HTTPLIB=ON \
 		-DUSE_OPENMP=ON
 
 ifeq ($(BUILD_TESTS),OFF)
@@ -94,21 +95,18 @@ override_dh_auto_test:
 	@echo "Build time testing disabled."
 endif
 
-execute_after_dh_python3:
-	dh_numpy3
-
 execute_after_dh_install:
-	@echo "use shared jquery.js javascript library"
-	for f in $$(find debian/mlpack-doc -name jquery.js); do \
-	  ln --verbose --symbolic --force /usr/share/javascript/jquery/jquery.js $$f; \
-	done
 	@echo "remove byte-compiled python files per policy"
-	-find debian/python-mlpack  -name '*.pyc' -ls -delete || true
 	-find debian/python3-mlpack -name '*.pyc' -ls -delete || true
+	@echo "remove pip metadata which records the build directory"
+	rm -fv debian/python3-mlpack/usr/lib/python3/dist-packages/mlpack-*.dist-info/direct_url.json
+	@echo "remove bundled copies of stb and httplib, the packaged ones are used instead"
+	rm -rfv debian/libmlpack-dev/usr/include/mlpack/core/stb/bundled
+	rm -rfv debian/libmlpack-dev/usr/include/mlpack/core/httplib/bundled
 	@echo "move stray documentation files into /usr/share/doc/"
 	(test \! -d debian/libmlpack-dev || \
 	(cd debian/libmlpack-dev && \
-	 for f in $$(find usr/include -type f \! -name '*.hpp' \! -name '*.cpp'); do \
+	 for f in $$(find usr/include -type f \! -name '*.hpp' \! -name '*.h' \! -name '*.cpp'); do \
 	   mkdir -p usr/share/doc/libmlpack-dev/$$(dirname $$f) && \
 	   mv --verbose $$f usr/share/doc/libmlpack-dev/$$(dirname $$f)/; \
 	 done))
@@ -118,8 +116,6 @@ execute_after_dh_install:
 	   mkdir -p usr/share/doc/python3-mlpack/$$(dirname $$f) && \
 	   mv --verbose $$f usr/share/doc/python3-mlpack/$$(dirname $$f)/; \
 	 done))
-	@echo "remove empty directory"
-	-rmdir --verbose debian/libmlpack-dev/usr/include/mlpack/core/stb/bundled
 
 override_dh_installdocs:
 	dh_installdocs -pmlpack-doc --doc-main-package libmlpack-dev
