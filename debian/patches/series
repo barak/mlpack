@@ -1,2 +1,4 @@
-0001-do-not-disable-optimization.patch
 no-runtime-cython.patch
+no-build-path-in-pkgconfig.patch
+system-httplib.patch
+dr_libs-malformed-input.patch

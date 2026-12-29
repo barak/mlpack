@@ -1,0 +1,20 @@
+From: "Barak A. Pearlmutter" <bap@debian.org>
+Date: Tue, 29 Dec 2026 12:00:00 +0000
+Subject: Do not put the build directory in mlpack.pc
+
+The mlpack source directory is in MLPACK_INCLUDE_DIRS when building
+mlpack itself, and was copied from there to Cflags in the installed
+pkg-config file.
+---
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -472,7 +472,8 @@
+   list(REMOVE_DUPLICATES MLPACK_INCLUDE_DIRS)
+   foreach (incldir ${MLPACK_INCLUDE_DIRS})
+     # Filter out some obviously unnecessary directories.
+-    if (NOT "${incldir}" STREQUAL "/usr/include")
++    if (NOT "${incldir}" STREQUAL "/usr/include" AND
++        NOT "${incldir}" STREQUAL "${CMAKE_CURRENT_SOURCE_DIR}/src")
+       set(MLPACK_INCLUDE_DIRS_STRING
+           "${MLPACK_INCLUDE_DIRS_STRING} -I${incldir}")
+     endif ()

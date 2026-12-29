@@ -1,0 +1,49 @@
+From: "Barak A. Pearlmutter" <bap@debian.org>
+Date: Tue, 29 Dec 2026 18:00:00 +0000
+Subject: Support Debian's compiled cpp-httplib
+Forwarded: not-needed
+
+Debian's cpp-httplib is a shared library rather than header-only, so
+USE_SYSTEM_HTTPLIB has to link against it.  The library is built with
+OpenSSL support, and code using it must be compiled with the same
+setting: otherwise the class layouts differ, and loading from a URL
+crashes.
+---
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -304,6 +304,10 @@
+ # Include directories for the previous dependencies.
+ set(MLPACK_INCLUDE_DIRS ${MLPACK_INCLUDE_DIRS} ${ARMADILLO_INCLUDE_DIRS})
+ set(MLPACK_LIBRARIES ${MLPACK_LIBRARIES} ${ARMADILLO_LIBRARIES})
++if (USE_SYSTEM_HTTPLIB AND NOT DISABLE_HTTPLIB)
++  # Debian builds httplib as a library, not header-only.
++  set(MLPACK_LIBRARIES ${MLPACK_LIBRARIES} "-lcpp-httplib")
++endif ()
+ 
+ if (USE_SYSTEM_STB)
+   # Make sure that we can link STB in multiple translation units.
+--- a/src/mlpack/core/httplib/httplib.hpp
++++ b/src/mlpack/core/httplib/httplib.hpp
+@@ -14,14 +14,20 @@
+ #ifndef MLPACK_CORE_HTTPLIB_HTTPLIB_HPP
+ #define MLPACK_CORE_HTTPLIB_HTTPLIB_HPP
+ 
+-#ifdef MLPACK_USE_HTTPS
++#if defined(MLPACK_USE_HTTPS) && !defined(CPPHTTPLIB_OPENSSL_SUPPORT)
+   #define CPPHTTPLIB_OPENSSL_SUPPORT
+ #endif
+ 
+-#ifdef MLPACK_USE_ZLIB
++#if defined(MLPACK_USE_ZLIB) && !defined(CPPHTTPLIB_ZLIB_SUPPORT)
+   #define CPPHTTPLIB_ZLIB_SUPPORT
+ #endif
+ 
++// Debian's libcpp-httplib is compiled with OpenSSL support, which changes the
++// layout of the httplib classes, so it must be defined here too.
++#if defined(MLPACK_USE_SYSTEM_HTTPLIB) && !defined(CPPHTTPLIB_OPENSSL_SUPPORT)
++  #define CPPHTTPLIB_OPENSSL_SUPPORT
++#endif
++
+ #if defined(MLPACK_USE_SYSTEM_HTTPLIB)
+ #if defined __has_include
+   #if __has_include(<httplib.h>)
