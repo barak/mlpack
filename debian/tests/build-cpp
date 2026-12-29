@@ -1,0 +1,67 @@
+#!/bin/sh
+# Compile, link and run a program against the installed development files.
+set -eu
+
+cd "${AUTOPKGTEST_TMP:-$(mktemp -d)}"
+
+cat > test.cpp <<EOF
+#include <mlpack.hpp>
+
+#include <fstream>
+#include <thread>
+
+int main()
+{
+  // y = 2x + 1
+  arma::mat x = arma::linspace<arma::rowvec>(0, 9, 10);
+  arma::rowvec y = 2 * x + 1;
+
+  mlpack::LinearRegression<> lr(x, y);
+  arma::rowvec predictions;
+  lr.Predict(x, predictions);
+
+  if (!arma::approx_equal(y, predictions, "absdiff", 1e-6))
+    return 1;
+
+  // load a local file
+  const std::string csv = "1,2,3\n4,5,6\n";
+  std::ofstream("data.csv") << csv;
+  arma::mat local;
+  if (!mlpack::Load("data.csv", local) || arma::accu(local) != 21)
+    return 2;
+
+  // load from a URL, which crashes if mlpack's headers and the cpp-httplib
+  // library disagree about how httplib was configured
+  httplib::Server server;
+  server.set_pre_routing_handler(
+      [&](const httplib::Request&, httplib::Response& res)
+      {
+        res.set_content(csv, "text/csv");
+        return httplib::Server::HandlerResponse::Handled;
+      });
+  const int port = server.bind_to_any_port("127.0.0.1");
+  std::thread thread([&]() { server.listen_after_bind(); });
+  server.wait_until_ready();
+  arma::mat remote;
+  const bool ok = mlpack::Load("http://127.0.0.1:" + std::to_string(port) +
+      "/data.csv", remote);
+  server.stop();
+  thread.join();
+  if (!ok || !arma::approx_equal(local, remote, "absdiff", 0))
+    return 3;
+
+  return 0;
+}
+EOF
+
+# mlpack.pc must not refer to the directory the package was built in
+for dir in $(pkgconf --cflags-only-I mlpack); do
+  test -d "${dir#-I}"
+done
+
+# mlpack caches downloads in $HOME
+export HOME="$PWD"
+
+g++ -std=c++17 -o test test.cpp $(pkgconf --cflags --libs mlpack) 2>&1
+./test
+echo "C++ test passed"

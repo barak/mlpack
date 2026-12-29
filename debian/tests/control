@@ -1,0 +1,8 @@
+Tests: build-cpp
+Depends: g++, libmlpack-dev, pkgconf
+
+Tests: cli
+Depends: mlpack-bin
+
+Tests: python3
+Depends: python3-mlpack

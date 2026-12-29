@@ -1,0 +1,17 @@
+#!/bin/sh
+# Fit y = 2x + 1 with a command line program and check a prediction.
+set -eu
+
+cd "${AUTOPKGTEST_TMP:-$(mktemp -d)}"
+
+printf '0\n1\n2\n3\n4\n' > x.csv
+printf '1\n3\n5\n7\n9\n' > y.csv
+printf '10\n' > test.csv
+
+mlpack_linear_regression --training_file x.csv --training_responses_file y.csv \
+  --test_file test.csv --output_predictions_file out.csv 2>&1
+
+cat out.csv
+awk '{ d = $1 - 21; if (d < 0) d = -d; if (d > 1e-6) exit 1; n++ }
+     END { if (n != 1) exit 1 }' out.csv
+echo "command line test passed"
