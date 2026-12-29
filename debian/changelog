@@ -1,3 +1,33 @@
+mlpack (4.9.0-1) unstable; urgency=medium
+
+  * New upstream version
+  * Adjust to python3-pip >= 26.3 no longer installing into /usr/local.
+    Thanks to Richa Vijayvargiya and Andrey Feofilaktov. (closes: #1158138)
+  * Do not move the bundled *.h files out of libmlpack-dev's include
+    directory, which made mlpack.hpp impossible to include
+  * Use the packaged stb rather than the bundled copy; libmlpack-dev now
+    depends on libstb-dev and no longer includes the bundled copy
+  * Use the packaged cpp-httplib rather than the bundled copy; libmlpack-dev
+    now depends on libcpp-httplib-dev, and programs which load data
+    need -lcpp-httplib, which mlpack.pc supplies
+  * Backport dr_libs fixes for loading malformed MP3 and WAV files
+  * Stop building with -DDEBUG=ON
+  * Do not put the build directory in mlpack.pc, or in python3-mlpack's
+    direct_url.json
+  * Drop patch 0001-do-not-disable-optimization.patch, as upstream no longer
+    adds -O0
+  * Add autopkgtests (closes: #1035185)
+  * Bump debhelper compat to 14, drop substvars which it adds automatically
+  * Use dh-sequence-numpy3
+  * Build dependencies: add python3-wheel, which upstream now checks for; drop
+    ccache and python3-pytest-runner
+  * mlpack-doc: drop unused jquery handling and libjs-jquery dependency,
+    include doc/embedded
+  * Remove obsolete debian/not-installed
+  * Update debian/copyright, including bundled third-party files
+
+ -- Barak A. Pearlmutter <bap@debian.org>  Tue, 29 Dec 2026 19:20:01 +0000
+
 mlpack (4.8.0-1) unstable; urgency=medium
 
   * New upstream version
